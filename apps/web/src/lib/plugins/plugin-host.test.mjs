@@ -45,6 +45,7 @@ const StubMutationObserver = class {
 globalThis.MutationObserver = StubMutationObserver;
 
 const { EdgeEverPluginHost, applyPluginMarkdownEdits } = await import("./plugin-host.ts");
+const { createMemoryCommunityRegistryStorage } = await import("./community-registry-store.ts");
 const { sha256Hex } = await import("./github-plugin-distribution.ts");
 const { withRepositoryMutationEvents } = await import("../repository-events.ts");
 const { results: capabilityResults } = await import('./plugin-capabilities.fixture.mjs');
@@ -169,15 +170,26 @@ describe("EdgeEverPluginHost", () => {
       modes: ["light"],
       light: {
         "color.background": "#010203",
+        "color.codeBlockBackground": "#24283b",
+        "color.codeBlockText": "#c0caf5",
+        "editor.codeBlockHighlight": "dark",
         "color.accent": "#16a06e",
       },
     }, "https://example.com/theme/manifest.json");
 
     await host.setEnabled("org.edgeever.test-theme", true);
 
+    expect(styles.get("--edgeever-theme-code-block-background")).toBe("#24283b");
+    expect(styles.get("--edgeever-theme-code-block-text")).toBe("#c0caf5");
+    expect(globalThis.document.documentElement.dataset.edgeeverCodeHighlight).toBe("dark");
     expect(styles.get("--edgeever-theme-background")).toBe("#010203");
     expect(styles.get("--edgeever-theme-accent")).toBe("#16a06e");
     expect(globalThis.document.documentElement.dataset.edgeeverExtensionTheme).toBe("org.edgeever.test-theme");
+
+    await host.setEnabled("org.edgeever.test-theme", false);
+    expect(styles.has("--edgeever-theme-code-block-background")).toBe(false);
+    expect(styles.has("--edgeever-theme-code-block-text")).toBe(false);
+    expect(globalThis.document.documentElement.dataset.edgeeverCodeHighlight).toBeUndefined();
     await host.dispose();
   });
 
@@ -973,5 +985,107 @@ describe("structured plugin note APIs", () => {
       await expect(f.context.notes.update("note-1", { contentMarkdown: "oops" })).rejects.toMatchObject({ code: "STRUCTURED_NOTE_REQUIRED" });
       expect(f.saves).toHaveLength(0);
     }
+  });
+});
+
+describe("EdgeEverPluginHost revocation enforcement", () => {
+  test("deactivates running revoked plugins and blocks re-enabling", async () => {
+    const registryStorage = createMemoryCommunityRegistryStorage();
+    const host = new EdgeEverPluginHost({ repository, scope: "revocation-live", communityRegistryStorage: registryStorage });
+    const id = "com.example.revoked-live";
+    host.installManifest({
+      type: "plugin",
+      id,
+      name: "Revoked Live",
+      version: "1.0.0",
+      apiVersion: "2",
+      settingsUi: "host",
+      entry: new URL("./plugin-capabilities.fixture.mjs", import.meta.url).href,
+    }, "https://example.org/manifest.json");
+
+    await host.setEnabled(id, true);
+    expect(host.getSnapshot().commands.some((command) => command.pluginId === id)).toBe(true);
+
+    const revocation = { id, reason: "Malicious behavior detected", revokedAt: "2026-12-02T00:00:00.000Z" };
+    await registryStorage.writeRevocations([revocation]);
+
+    const disabled = await host.enforceRevocations([revocation]);
+    expect(disabled).toEqual([id]);
+    expect(host.getSnapshot().commands.some((command) => command.pluginId === id)).toBe(false);
+    expect(host.getSnapshot().extensions.find((extension) => extension.manifest.id === id)).toMatchObject({
+      enabled: false,
+      error: expect.stringContaining("Malicious behavior detected"),
+    });
+
+    await expect(host.setEnabled(id, true)).rejects.toThrow("Malicious behavior detected");
+    expect(host.getSnapshot().extensions.find((extension) => extension.manifest.id === id)?.enabled).toBe(false);
+    await host.dispose();
+  });
+
+  test("disables previously enabled revoked plugins before activation on startup", async () => {
+    const registryStorage = createMemoryCommunityRegistryStorage();
+    const id = "com.example.revoked-startup";
+    const firstHost = new EdgeEverPluginHost({ repository, scope: "revocation-startup", communityRegistryStorage: registryStorage });
+    firstHost.installManifest({
+      type: "plugin",
+      id,
+      name: "Revoked Startup",
+      version: "1.0.0",
+      apiVersion: "2",
+      settingsUi: "host",
+      entry: new URL("./plugin-capabilities.fixture.mjs", import.meta.url).href,
+    }, "https://example.org/manifest.json");
+    await firstHost.setEnabled(id, true);
+    await firstHost.dispose();
+
+    await registryStorage.writeRevocations([
+      { id, reason: "Supply chain compromise", revokedAt: "2026-12-02T00:00:00.000Z" },
+    ]);
+
+    const nextHost = new EdgeEverPluginHost({ repository, scope: "revocation-startup", communityRegistryStorage: registryStorage });
+    await nextHost.activateEnabled();
+    expect(nextHost.getSnapshot().commands.some((command) => command.pluginId === id)).toBe(false);
+    expect(nextHost.getSnapshot().extensions.find((extension) => extension.manifest.id === id)).toMatchObject({
+      enabled: false,
+      error: expect.stringContaining("Supply chain compromise"),
+    });
+    await nextHost.dispose();
+  });
+
+  test("deactivates revoked themes and prevents re-enabling them", async () => {
+    const registryStorage = createMemoryCommunityRegistryStorage();
+    const host = new EdgeEverPluginHost({ repository, scope: "revocation-theme", communityRegistryStorage: registryStorage });
+    const id = "com.example.revoked-theme";
+    host.installManifest({
+      type: "theme",
+      id,
+      name: "Revoked Theme",
+      version: "1.0.0",
+      themeApiVersion: "1",
+      modes: ["light"],
+      light: {
+        "color.background": "#ffffff",
+      },
+    }, "https://example.org/theme.json");
+
+    await host.setEnabled(id, true);
+    expect(host.getSnapshot().activeThemeId).toBe(id);
+    expect(styles.get("--edgeever-theme-background")).toBe("#ffffff");
+
+    const revocation = { id, reason: "External CSS tracking", revokedAt: "2026-12-02T00:00:00.000Z" };
+    await registryStorage.writeRevocations([revocation]);
+
+    const disabled = await host.enforceRevocations([revocation]);
+    expect(disabled).toEqual([id]);
+    expect(host.getSnapshot().activeThemeId).toBeNull();
+    expect(styles.has("--edgeever-theme-background")).toBe(false);
+    expect(host.getSnapshot().extensions.find((extension) => extension.manifest.id === id)).toMatchObject({
+      enabled: false,
+      error: expect.stringContaining("External CSS tracking"),
+    });
+
+    await expect(host.setEnabled(id, true)).rejects.toThrow("External CSS tracking");
+    expect(host.getSnapshot().activeThemeId).toBeNull();
+    await host.dispose();
   });
 });

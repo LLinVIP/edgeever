@@ -1203,6 +1203,10 @@ export const es = {
     }
   },
   "notebookTree": {
+    "copyId": "Copiar ID de la libreta",
+    "copyIdAfterSync": "Sincroniza para copiar el ID de la libreta",
+    "idCopied": "ID de la libreta copiado: {{id}}",
+    "idCopyFailed": "No se pudo copiar el ID de la libreta.",
     "dragNotebook": "Mover libreta “{{name}}”",
     "expandCollapse": "Expandir/contraer",
     "collapse": "Contraer {{name}}",
@@ -1586,6 +1590,10 @@ export const es = {
       "version": "Versión",
       "source": "Origen",
       "installedAt": "Instalado",
+      "downloads": "Descargas",
+      "updatedAt": "Actualizado",
+      "author": "Autor",
+      "category": "Categoría",
       "networkHosts": "Sitios web declarados (metadatos heredados)"
     },
     "updates": {
@@ -1607,6 +1615,7 @@ export const es = {
     "panel": "Panel del plugin",
     "panelDescription": "Esta interfaz la proporciona un plugin de confianza activado.",
     "sources": {
+      "official": "Oficial",
       "verified": "Verificado",
       "community": "Comunidad",
       "github": "Carga lateral desde GitHub",
@@ -1631,7 +1640,23 @@ export const es = {
       "precheck": "Comprobación previa",
       "precheckRunning": "Comprobando…",
       "precheckPassed": "Comprobación previa superada. Añade plugins/{{id}}.json en el repositorio de la comunidad usando esta misma URL de repositorio y el ID del plugin.",
-      "openSubmission": "Abrir instrucciones de envío"
+      "openSubmission": "Abrir instrucciones de envío",
+      "searchPlaceholder": "Buscar complementos…",
+      "installedOnly": "Solo instalados",
+      "count": "Mostrando {{count}} complementos",
+      "noMatches": "No se encontraron complementos.",
+      "installed": "Instalado",
+      "official": "Oficial",
+      "installFromUrl": "Instalar desde URL",
+      "downloadsCount": "{{count}} descargas",
+      "updatedRelative": "Actualizado {{time}}",
+      "updatedJustNow": "Actualizado hace un momento",
+      "sortLabel": "Ordenar plugins",
+      "sort": {
+        "default": "Predeterminado",
+        "downloads": "Más descargados",
+        "updated": "Actualizados recientemente"
+      }
     },
     "toolbar": {
       "open": "Plugins",
