@@ -1,6 +1,6 @@
 <div align="center">
   <h1>
-    <img src="assets/brand/edgeever-icon.svg" alt="EdgeEver Logo" width="48" align="absmiddle" /> EdgeEver
+    <img src="../../assets/brand/edgeever-icon.svg" alt="EdgeEver Logo" width="48" align="absmiddle" /> EdgeEver
   </h1>
   <p>
     <b>KI-native Notiz-App & Evernote/Obsidian-Alternative. Sofortige plattformübergreifende Synchronisierung, vielfältige Notizen (Tabellen, Mindmaps, Diagramme, Poster), Web Clipper & MCP. 100% kostenlos auf Cloudflare oder via Docker.</b>
@@ -18,18 +18,18 @@
     <a href="https://trendshift.io/repositories/82131" target="_blank"><img src="https://trendshift.io/api/badge/repositories/82131" alt="tianma-if/edgeever | Trendshift" width="250" height="55" /></a>
   </p>
   <p>
-    <a href="README.zh-CN.md">简体中文</a> | <a href="README.zh-TW.md">繁體中文</a> | <a href="README.md">English</a> | <a href="README.es.md">Español</a> | <b>Deutsch</b> | <a href="README.fr.md">Français</a> | <a href="README.ja.md">日本語</a> | <a href="README.pl-PL.md">Polski</a> | <a href="README.ru.md">Русский</a>
+    <a href="../../README.zh-CN.md">简体中文</a> | <a href="README.zh-TW.md">繁體中文</a> | <a href="../../README.md">English</a> | <a href="README.es.md">Español</a> | <b>Deutsch</b> | <a href="README.fr.md">Français</a> | <a href="README.ja.md">日本語</a> | <a href="README.pl-PL.md">Polski</a> | <a href="README.ru.md">Русский</a>
   </p>
   <p>
-    <a href="https://t.me/+GvKYnL37feUwOTNl"><img src="assets/readme/community/telegram.svg" alt="Telegram" width="16" height="16" align="absmiddle" /> Telegram-Gruppe</a> &nbsp;|&nbsp;
+    <a href="https://t.me/+GvKYnL37feUwOTNl"><img src="../../assets/readme/community/telegram.svg" alt="Telegram" width="16" height="16" align="absmiddle" /> Telegram-Gruppe</a> &nbsp;|&nbsp;
     <a href="https://demo.edgeever.org">🌐 Live-Demo</a> &nbsp;|&nbsp;
     <a href="https://github.com/users/tianma-if/projects/1">🗺️ Roadmap</a> &nbsp;|&nbsp;
     <a href="#clients-und-erweiterung">📱 Clients & Erweiterung</a> &nbsp;|&nbsp;
     <a href="#features">Funktionsmatrix & Möglichkeiten</a> &nbsp;|&nbsp;
-    <a href="docs/note-migration-guide.en-US.md">📥 Notiz-Migration</a>
+    <a href="../note-migration-guide.en-US.md">📥 Notiz-Migration</a>
   </p>
   <p align="center">
-    <img src="assets/readme/edgeever-hero-v8-en.png" alt="EdgeEver Arbeitsbereich-Vorschau" width="800" />
+    <img src="../../assets/readme/edgeever-hero-v8-en.png" alt="EdgeEver Arbeitsbereich-Vorschau" width="800" />
   </p>
 </div>
 
@@ -48,7 +48,8 @@ Viele Nutzer von **Notiz-Apps und persönlichen Wissensdatenbanken** suchen schl
 * **Obsidian**: Offene Markdown-Dateien, aber proprietärer Kern. Die offizielle Synchronisierung erfordert ein laufendes Abo nach Speicherplatz und Vault-Anzahl, während Drittanbieter-Lösungen (iCloud, WebDAV, Git usw.) mühsam und konfliktanfällig sind; durch die Synchronisierung lokaler Dateiverzeichnisse und mobile Hintergrundbeschränkungen erreicht sie kaum das nahtlose, unbemerkbare Sync-Erlebnis cloud-nativer Notiz-Apps (und ein vollständiger Web-Arbeitsbereich fehlt). Das lokale Scannen führt bei tausenden Notizen oder vielen Plugins zu spürbarer Verzögerung bei Kaltstart und Suche; im Vault gespeicherte Anhänge blähen diesen auf, bremsen den mobilen Abgleich aus und hinterlassen verwaiste Dateien. Zudem sorgen die IDE-ähnliche Oberfläche und das Plugin-Ökosystem für eine höhere Einstiegshürde – zu schwerfällig für Nutzer klassischer Cloud-Notizen, die sofort und überall losschreiben wollen.
 * **Joplin**: Eine bewährte Open-Source-Notiz-App mit Drei-Spalten-Ansicht, doch Benutzeroberfläche und Editor wirken wie aus dem vergangenen Jahrzehnt – es fehlt an modernem Schliff und Leichtigkeit. Eine schnelle offizielle Synchronisierung (Joplin Cloud) erfordert ein kostenpflichtiges Abonnement. Die kostenlose Synchronisierung über WebDAV oder Cloud-Speicher fragt Dateien einzeln nacheinander ab, was auf Mobilgeräten mit wachsender Notiz- und Anhangsanzahl träge wird. Ein eigener Joplin Server erfordert zudem die Wartung eines eigenen Servers ohne kostenlose Serverless-Alternative. Zudem fehlen ein vollwertiger Web-Arbeitsbereich im Browser und native KI-Agenten-Funktionen (MCP/ACP).
 * **Memos & Stream-Notizen**: Minimalistisch und übersichtlich, aber das Layout im Social-Media-Timeline-Stil unterscheidet sich grundlegend von der strukturierten Produktivität des klassischen Drei-Spalten-Workflows.
-* **SiYuan & blockbasierte PKMs**: Leistungsstark und selbst hostbar, doch ihre UI-Interaktion ähnelt eher komplexen Wissensdatenbanken im Stil von Obsidian als dem intuitiven Drei-Spalten-Erlebnis klassischer kommerzieller Cloud-Notiz-Apps, und ihre granulare Block-Architektur sorgt beim schnellen täglichen Erfassen und flüssigen Schreiben längerer Texte ebenfalls für eine spürbare kognitive Belastung. Zudem fehlt ihnen eine echte, kostenlose Serverless-Bereitstellungsoption, und die geräteübergreifende Synchronisierung erfordert entweder offizielle kostenpflichtige Abonnements oder einen Aufpreis zur Freischaltung von S3/WebDAV-Synchronisierungsfunktionen mit eigenem Speicher.
+* **SiYuan**: Leistungsstark und selbst hostbar, doch seine UI-Interaktion ähnelt eher komplexen Wissensdatenbanken im Stil von Obsidian als dem intuitiven Drei-Spalten-Erlebnis klassischer kommerzieller Cloud-Notiz-Apps, und seine granulare Block-Architektur sorgt beim schnellen täglichen Erfassen und flüssigen Schreiben längerer Texte ebenfalls für eine spürbare kognitive Belastung. Zudem fehlt ihm eine echte, kostenlose Serverless-Bereitstellungsoption, und die geräteübergreifende Synchronisierung erfordert entweder offizielle kostenpflichtige Abonnements oder einen Aufpreis zur Freischaltung von S3/WebDAV-Synchronisierungsfunktionen mit eigenem Speicher.
+* **AFFiNE**: Durch die Verbindung von Dokumenten und endlosen Whiteboards ist AFFiNE der schwere Flugzeugträger der Open-Source-Welt – im Alltag wünschen sich die meisten jedoch einen wendigen, spritkostenfreien Elektroroller, der sofort startklar ist. Ähnlich wie das oben genannte SiYuan bringt es im täglichen Einsatz spürbaren Ballast mit, und das Whiteboard-Format erschwert reine Markdown-Portabilität; bei der Synchronisierung begrenzt die kostenlose Cloud Speicherplatz, Dateigröße und Verlauf (Erweiterungen erfordern ein Abo), während Self-Hosting einen Multi-Service-Stack wie PostgreSQL und Redis voraussetzt.
 
 **EdgeEver schließt diese Lücke**: Der gesamte Stack ist quelloffen und bietet eine wahrhaft **nahtlose, latenzarme Sofort-Cloud-Synchronisierung über alle Geräte hinweg** bei voller Self-Hosting-Freiheit. Es behält das vertraute Drei-Spalten-Layout bei, läuft selbst bei über 10.000 Notizen butterweich und leichtgewichtig und bringt native KI-Agenten mit – bei null Serverkosten.
 
@@ -64,11 +65,11 @@ Die öffentliche Demo wird täglich um 03:00 Uhr morgens (Peking-Zeit, UTC+8) au
 ### Client-Downloads
 
 <p>
-  <a href="https://github.com/tianma-if/edgeever/releases/latest"><img src="assets/readme/platforms/macos.svg" alt="EdgeEver für macOS herunterladen" width="40" height="40" /></a>&nbsp;&nbsp;
-  <a href="https://github.com/tianma-if/edgeever/releases/latest"><img src="assets/readme/platforms/windows.svg" alt="EdgeEver für Windows herunterladen" width="40" height="40" /></a>&nbsp;&nbsp;
-  <a href="https://github.com/tianma-if/edgeever/releases/latest"><img src="assets/readme/platforms/tux.svg" alt="EdgeEver Linux x86_64 AppImage Vorschauversion herunterladen" width="40" height="40" /></a>&nbsp;&nbsp;
-  <a href="https://play.google.com/store/apps/details?id=org.edgeever.mobile"><img src="assets/readme/platforms/google-play.svg" alt="EdgeEver für Android bei Google Play herunterladen" width="40" height="40" /></a>&nbsp;&nbsp;
-  <a href="https://apps.apple.com/us/app/edgeever/id6792625631"><img src="assets/readme/platforms/app-store.svg" alt="EdgeEver für iOS im App Store herunterladen" width="40" height="40" /></a>
+  <a href="https://github.com/tianma-if/edgeever/releases/latest"><img src="../../assets/readme/platforms/macos.svg" alt="EdgeEver für macOS herunterladen" width="40" height="40" /></a>&nbsp;&nbsp;
+  <a href="https://github.com/tianma-if/edgeever/releases/latest"><img src="../../assets/readme/platforms/windows.svg" alt="EdgeEver für Windows herunterladen" width="40" height="40" /></a>&nbsp;&nbsp;
+  <a href="https://github.com/tianma-if/edgeever/releases/latest"><img src="../../assets/readme/platforms/tux.svg" alt="EdgeEver Linux x86_64 AppImage Vorschauversion herunterladen" width="40" height="40" /></a>&nbsp;&nbsp;
+  <a href="https://play.google.com/store/apps/details?id=org.edgeever.mobile"><img src="../../assets/readme/platforms/google-play.svg" alt="EdgeEver für Android bei Google Play herunterladen" width="40" height="40" /></a>&nbsp;&nbsp;
+  <a href="https://apps.apple.com/us/app/edgeever/id6792625631"><img src="../../assets/readme/platforms/app-store.svg" alt="EdgeEver für iOS im App Store herunterladen" width="40" height="40" /></a>
 </p>
 
 > Die iOS-App erfordert eine Apple-ID von außerhalb des chinesischen Festlands.
@@ -87,7 +88,7 @@ Die öffentliche Demo wird täglich um 03:00 Uhr morgens (Peking-Zeit, UTC+8) au
 <a id="features"></a>
 ## Funktionsmatrix & Möglichkeiten
 
-Ein All-in-One-Arbeitsbereich, der Inspiration, tiefgründiges Erstellen und Wissensaufbau nahtlos verbindet (👉 **[Entdecke 20 Schritt-für-Schritt-Praxisbeispiele mit Screenshots](docs/best-practices.md)**):
+Ein All-in-One-Arbeitsbereich, der Inspiration, tiefgründiges Erstellen und Wissensaufbau nahtlos verbindet (👉 **[Entdecke 20 Schritt-für-Schritt-Praxisbeispiele mit Screenshots](../best-practices.md)**):
 
 | Modul | Kernfunktionen & Möglichkeiten |
 | :--- | :--- |
@@ -129,7 +130,7 @@ Stelle EdgeEver vollständig über GitHub und Cloudflare bereit:
    Dieser Workflow synchronisiert zukünftige stabile Releases und Fehlerbehebungen automatisch.
 ```
 
-> Detaillierte Anforderungen: [Cloudflare-Bereitstellung mit KI-Agenten](docs/agent-deploy-cloudflare.md).
+> Detaillierte Anforderungen: [Cloudflare-Bereitstellung mit KI-Agenten](../agent-deploy-cloudflare.md).
 
 ### Option B: Manuelle Online-Bereitstellung
 
@@ -146,7 +147,7 @@ Führe die folgenden 7 Schritte im Webbrowser exakt in dieser Reihenfolge durch:
 6. **Bereitstellungsberechtigungen konfigurieren**: Wähle oder erstelle unter Settings → Builds → API token dieses Workers das Cloudflare-API-Token für die Bereitstellung mit Lese-/Schreibberechtigung für D1 im Zielkonto.
 7. **Bauen & Verifizieren**: Öffne im GitHub-Repository des Forks Actions → Update deployed EdgeEver, aktiviere den Workflow bei Aufforderung und wähle Run workflow auf `main`. Nachdem in Cloudflare bestätigt wurde, dass der Build erfolgreich durchgelaufen und die Bereitstellung abgeschlossen ist, stelle sicher, dass `/api/health` den Status `200` zurückgibt, und überprüfe die Anmeldung. Dieser Workflow synchronisiert künftige stabile Releases und Fixes automatisch.
 
-> 📖 Die vollständige Schritt-für-Schritt-Anleitung und alle Konfigurationsdetails findest du im [Online-Bereitstellungsleitfaden](docs/deploy-cloudflare-button.md).
+> 📖 Die vollständige Schritt-für-Schritt-Anleitung und alle Konfigurationsdetails findest du im [Online-Bereitstellungsleitfaden](../deploy-cloudflare-button.md).
 
 </details>
 
@@ -161,7 +162,7 @@ Führe die folgenden 7 Schritte im Webbrowser exakt in dieser Reihenfolge durch:
 
 ### Option C: Docker auf einem VPS oder NAS
 
-Docker führt exakt dasselbe Frontend, dieselben API-Routen, Dienste, Authentifizierungen, MCP-Implementierungen und Datenbankmigrationen wie Cloudflare aus. Der Container verwendet SQLite mit lokalen Dateien oder S3-kompatiblem Anhangsspeicher und unterstützt `amd64` und `arm64`. Siehe [EdgeEver mit Docker bereitstellen](docs/deploy-docker.md) und [Self-Hosting- und Docker-Architektur](docs/self-hosting-architecture.md).
+Docker führt exakt dasselbe Frontend, dieselben API-Routen, Dienste, Authentifizierungen, MCP-Implementierungen und Datenbankmigrationen wie Cloudflare aus. Der Container verwendet SQLite mit lokalen Dateien oder S3-kompatiblem Anhangsspeicher und unterstützt `amd64` und `arm64`. Siehe [EdgeEver mit Docker bereitstellen](../deploy-docker.md) und [Self-Hosting- und Docker-Architektur](../self-hosting-architecture.md).
 
 Verwende das auf GitHub gehostete Installationsskript und das offizielle GHCR-Image:
 
@@ -171,7 +172,7 @@ curl -fsSL https://edgeever.org/install.sh | bash
 
 Der Befehl lädt das neueste Image herunter, generiert ein Administrator-Passwort und startet EdgeEver via Docker Compose.
 
-Informationen zur manuellen Bereitstellung und Konfiguration findest du im [Docker-Bereitstellungsleitfaden](docs/deploy-docker.md).
+Informationen zur manuellen Bereitstellung und Konfiguration findest du im [Docker-Bereitstellungsleitfaden](../deploy-docker.md).
 
 Nach der Installation laufen Updates standardmäßig täglich automatisch. Um manuell zu aktualisieren, führe `~/edgeever/update.sh` auf dem Server aus.
 
@@ -185,13 +186,13 @@ Ob für regelmäßige Datensicherungen, die nahtlose Migration zwischen Instanze
 
 - **Natives EdgeEver-Backup & Wiederherstellung**: Navigiere in der App zu **Profil** -> **Import und Export**, um jederzeit ein EdgeEver-ZIP-Archiv zu exportieren oder zu importieren. Das entpackte Verzeichnis `notes/` enthält saubere Markdown-Klartextdateien und Anhänge zur lokalen Archivierung oder zum direkten Lesen, während interne strukturierte Metadaten eine verlustfreie vollständige Wiederherstellung auf anderen EdgeEver-Instanzen ermöglichen. Beim Import bleiben bestehende, nicht betroffene Daten auf der Zielinstanz erhalten und Datensätze mit übereinstimmenden IDs werden automatisch aktualisiert.
 - **Zeitgesteuertes Desktop-Backup & Offsite-Kopie**: Unter **Backup & Import** in der Desktop-App lassen sich automatische lokale Sicherungen (wöchentlich oder monatlich) mit eigenem Zielordner und konfigurierbarer Aufbewahrungsanzahl aktivieren. Bei Änderungen wird automatisch ein Standard-ZIP- oder verschlüsseltes `.edgeever.enc`-Archiv erstellt und auf Wunsch nach jedem lokalen Lauf automatisch per WebDAV auf ein NAS oder kompatiblen Speicher hochgeladen.
-- **Reibungslose Migration von Drittanbieter-Apps**: Ob beim 1-Klick-Import über die native grafische Benutzeroberfläche (mit Unterstützung für vollständige Notizen, Hierarchien und Anhänge aus Evernote, Obsidian, Notion, SiYuan, flomo, Joplin sowie allgemeinen Markdown-Dateien/-Ordnern) oder bei der Migration von Memos und anderen Plattformen via KI-Agent & MCP – EdgeEver bietet nahtlose, verifizierte Datenmobilität. Siehe den [Migrationsleitfaden für Notizen von Drittanbietern](docs/note-migration-guide.en-US.md).
+- **Reibungslose Migration von Drittanbieter-Apps**: Ob beim 1-Klick-Import über die native grafische Benutzeroberfläche (mit Unterstützung für vollständige Notizen, Hierarchien und Anhänge aus Evernote, Obsidian, Notion, SiYuan, flomo, Joplin sowie allgemeinen Markdown-Dateien/-Ordnern) oder bei der Migration von Memos und anderen Plattformen via KI-Agent & MCP – EdgeEver bietet nahtlose, verifizierte Datenmobilität. Siehe den [Migrationsleitfaden für Notizen von Drittanbietern](../note-migration-guide.en-US.md).
 
 ### KI- & MCP-Protokoll-Integration
 
 Erstelle ein API-Token unter **Profil** -> **API / MCP** (mit globalen oder feingranularen Lese-/Schreibrechten pro Notizbuch) und kopiere die Remote-MCP-Konfiguration mit einem Klick, damit KI-Agenten wie Claude Code, Codex, DeepSeek Harness und Antigravity deine Wissensbasis innerhalb der gewährten Berechtigungen sicher verwalten können. EdgeEver unterstützt vollständige CRUD-Operationen für Textnotizen, visuelle Diagramm-Notizen (Mindmaps, Flussdiagramme und Architekturdiagramme), strukturierte Tabellennotizen und native Plakat-Notizen. Agenten können zudem Notizbuch-Hierarchien, Tags, Anhänge, die Versionshistorie, Notizvorlagen und KI-Instruktionen verwalten.
 
-Einrichtung der Clients, Zugriffsstufen der Tokens, Fehlerbehebung und empfohlene Regeln für Agenten beschreibt [Using EdgeEver with MCP clients](docs/mcp-guide.md) (auf Englisch).
+Einrichtung der Clients, Zugriffsstufen der Tokens, Fehlerbehebung und empfohlene Regeln für Agenten beschreibt [Using EdgeEver with MCP clients](../mcp-guide.md) (auf Englisch).
 
 > 💡 **Inspiration:**
 > Mache KI zu deinem echten Wissensorchestrator und kreativen Co-Piloten – verwandle Konzepte augenblicklich in interaktive Mindmaps, Flussdiagramme, Architekturdiagramme und strukturierte Tabellen, während du deinen KI-Agenten privaten Kontext bereitstellst. In Kombination mit den leistungsstarken Rich-Text-Bearbeitungsfunktionen und der eleganten Typografie von EdgeEver werden KI-unterstützte Inhalte zu ansprechend strukturierten, verfeinerten und publikationsreifen Wissenswerten.
@@ -210,7 +211,7 @@ Der Administrator der Instanz kann unter **Profil** -> **Benutzerkonten** Mitgli
 
 ### Plugins und Themes
 
-Die Web- und Desktop-Apps unterstützen funktionale Plugins und benutzerdefinierte Themes, die über den offiziellen Marktplatz, GitHub oder eine Manifest-URL installiert und nahtlos über deinen gesamten Arbeitsbereich synchronisiert werden können. Entwickler können die Funktionen über `@edgeever/plugin-api` erweitern; siehe den [Plugin-Entwicklungsleitfaden](docs/plugin-development.md) und die [Richtlinien für Marktplatz-Einreichungen](docs/plugin-marketplace-policy.md).
+Die Web- und Desktop-Apps unterstützen funktionale Plugins und benutzerdefinierte Themes, die über den offiziellen Marktplatz, GitHub oder eine Manifest-URL installiert und nahtlos über deinen gesamten Arbeitsbereich synchronisiert werden können. Entwickler können die Funktionen über `@edgeever/plugin-api` erweitern; siehe den [Plugin-Entwicklungsleitfaden](../plugin-development.md) und die [Richtlinien für Marktplatz-Einreichungen](../plugin-marketplace-policy.md).
 
 ---
 
@@ -278,13 +279,13 @@ content_text      Format für Volltextsuche, Zusammenfassungserstellung und Indi
 ### Kernmechanismen & Designentscheidungen
 
 - **Clientseitige unmerkliche Komprimierung**: Um die Rechenzeitkontingente auf Serverless-Laufzeitumgebungen wie Cloudflare Workers zu schonen, erfolgt die Bildkomprimierung vollständig im Web-Client vor dem Upload (Konvertierung von PNG/JPEG/WebP/AVIF nach WebP, sofern vorteilhaft, max. Kantenlänge 2560px; das Original bleibt erhalten, falls eine Komprimierung die Größe nicht reduziert). REST-API- und MCP-Endpunkte speichern die vom Client übergebenen Binärdaten direkt ohne serverseitige Neucodierung.
-- **Offline-First & Synchronisierungs-Timing**: Web- und Desktop-Clients laden Änderungen an Notizen nach 30 Sekunden Inaktivität beim Tippen automatisch hoch und fragen bei sichtbarem Fenster alle 5 Minuten nach Remote-Änderungen. Das erneute Fokussieren des Fensters und manuelle Aktualisierungen lösen eine sofortige Synchronisierung aus. Konfigurierbar über `DEFERRED_MEMO_SYNC_DELAY_MS` und `BACKGROUND_WORKSPACE_REFRESH_INTERVAL_MS` in [`apps/web/src/lib/workspace-refresh.ts`](apps/web/src/lib/workspace-refresh.ts).
+- **Offline-First & Synchronisierungs-Timing**: Web- und Desktop-Clients laden Änderungen an Notizen nach 30 Sekunden Inaktivität beim Tippen automatisch hoch und fragen bei sichtbarem Fenster alle 5 Minuten nach Remote-Änderungen. Das erneute Fokussieren des Fensters und manuelle Aktualisierungen lösen eine sofortige Synchronisierung aus. Konfigurierbar über `DEFERRED_MEMO_SYNC_DELAY_MS` und `BACKGROUND_WORKSPACE_REFRESH_INTERVAL_MS` in [`apps/web/src/lib/workspace-refresh.ts`](../../apps/web/src/lib/workspace-refresh.ts).
 
 ### Code beisteuern
 
 Beiträge aus der Community sind herzlich willkommen! Bitte beachte dabei folgende Richtlinien:
 
-- Bitte lies den [Leitfaden für Beiträge](CONTRIBUTING.md), bevor du Code einreichst.
+- Bitte lies den [Leitfaden für Beiträge](../../CONTRIBUTING.md), bevor du Code einreichst.
 - **Isolierung der Bereitstellung**: Wenn dein GitHub-Fork auch zur Bereitstellung von EdgeEver verwendet wird, halte dessen `main`-Branch sauber und ausschließlich für Bereitstellungen reserviert. Erstelle für Features/Fixes und Pull Requests einen eigenen Branch ausgehend vom offiziellen `upstream/main`; entwickle nicht direkt auf dem Bereitstellungs-`main` und führe dort kein „Sync fork“ aus.
 
 ---
@@ -312,8 +313,8 @@ Willkommen in der EdgeEver-Community, die Entwickler und Kreative zusammenbringt
 
 EdgeEver ist ein kostenloses und quelloffenes Projekt. Die kontinuierliche Entwicklung von plattformübergreifenden Clients, ständige Gerätetests, Code-Signierung und die Pflege des Multi-Runtime-Ökosystems erfordern kontinuierlichen Einsatz und Ressourcen.
 
-- [EdgeEver unterstützen](docs/sponsor.md) — Freiwillige Spende über WeChat Pay oder Alipay
-- [Sponsoren & Partner](docs/partners.md) — Unterstützung von Infrastruktur, Entwicklerwerkzeugen, Diensten oder Community-Kooperationen
+- [EdgeEver unterstützen](../sponsor.md) — Freiwillige Spende über WeChat Pay oder Alipay
+- [Sponsoren & Partner](../partners.md) — Unterstützung von Infrastruktur, Entwicklerwerkzeugen, Diensten oder Community-Kooperationen
 
 ## Danksagungen
 
@@ -342,21 +343,22 @@ EdgeEver ist eine Software für das Self-Hosting. Abgesehen von offiziellen Demo
   <a href="https://github.com/dkoryto"><img src="https://images.weserv.nl/?url=https://avatars.githubusercontent.com/u/2572180?v=4&h=96&w=96&fit=cover&mask=circle&maxage=7d" width="48" height="48" alt="@dkoryto" /></a>
   <a href="https://github.com/yulei666"><img src="https://images.weserv.nl/?url=https://avatars.githubusercontent.com/u/7358439?v=4&h=96&w=96&fit=cover&mask=circle&maxage=7d" width="48" height="48" alt="@yulei666" /></a>
   <a href="https://github.com/thorufur"><img src="https://images.weserv.nl/?url=https://avatars.githubusercontent.com/u/55167?v=4&h=96&w=96&fit=cover&mask=circle&maxage=7d" width="48" height="48" alt="@thorufur" /></a>
-  <a href="https://github.com/arsaboo"><img src="https://images.weserv.nl/?url=https://avatars.githubusercontent.com/u/18319734?v=4&h=96&w=96&fit=cover&mask=circle&maxage=7d" width="48" height="48" alt="@arsaboo" /></a>
-  <a href="https://github.com/alyyasser"><img src="https://images.weserv.nl/?url=https://avatars.githubusercontent.com/u/16476111?v=4&h=96&w=96&fit=cover&mask=circle&maxage=7d" width="48" height="48" alt="@alyyasser" /></a>
-  <a href="https://github.com/MadlyFX"><img src="https://images.weserv.nl/?url=https://avatars.githubusercontent.com/u/4896705?v=4&h=96&w=96&fit=cover&mask=circle&maxage=7d" width="48" height="48" alt="@MadlyFX" /></a>
   <a href="https://github.com/JeffordCong"><img src="https://images.weserv.nl/?url=https://avatars.githubusercontent.com/u/223650196?v=4&h=96&w=96&fit=cover&mask=circle&maxage=7d" width="48" height="48" alt="@JeffordCong" /></a>
-  <a href="https://github.com/claude"><img src="https://images.weserv.nl/?url=https://avatars.githubusercontent.com/u/81847?v=4&h=96&w=96&fit=cover&mask=circle&maxage=7d" width="48" height="48" alt="@claude" /></a>
-  <a href="https://github.com/Golden007-prog"><img src="https://images.weserv.nl/?url=https://avatars.githubusercontent.com/u/140976895?v=4&h=96&w=96&fit=cover&mask=circle&maxage=7d" width="48" height="48" alt="@Golden007-prog" /></a>
-  <a href="https://github.com/Sergmay911"><img src="https://images.weserv.nl/?url=https://avatars.githubusercontent.com/u/304439776?v=4&h=96&w=96&fit=cover&mask=circle&maxage=7d" width="48" height="48" alt="@Sergmay911" /></a>
-  <a href="https://github.com/geekqq"><img src="https://images.weserv.nl/?url=https://avatars.githubusercontent.com/u/53326015?v=4&h=96&w=96&fit=cover&mask=circle&maxage=7d" width="48" height="48" alt="@geekqq" /></a>
-  <a href="https://github.com/X77seven"><img src="https://images.weserv.nl/?url=https://avatars.githubusercontent.com/u/171017641?v=4&h=96&w=96&fit=cover&mask=circle&maxage=7d" width="48" height="48" alt="@X77seven" /></a>
-  <a href="https://github.com/imgdown"><img src="https://images.weserv.nl/?url=https://avatars.githubusercontent.com/u/348032096?v=4&h=96&w=96&fit=cover&mask=circle&maxage=7d" width="48" height="48" alt="@imgdown" /></a>
-  <a href="https://github.com/xinyang920"><img src="https://images.weserv.nl/?url=https://avatars.githubusercontent.com/u/43229479?v=4&h=96&w=96&fit=cover&mask=circle&maxage=7d" width="48" height="48" alt="@xinyang920" /></a>
-  <a href="https://github.com/mookim-eth"><img src="https://images.weserv.nl/?url=https://avatars.githubusercontent.com/u/97934198?v=4&h=96&w=96&fit=cover&mask=circle&maxage=7d" width="48" height="48" alt="@mookim-eth" /></a>
-  <a href="https://github.com/nzhdotme"><img src="https://images.weserv.nl/?url=https://avatars.githubusercontent.com/u/9588882?v=4&h=96&w=96&fit=cover&mask=circle&maxage=7d" width="48" height="48" alt="@nzhdotme" /></a>
+  <a href="https://github.com/arsaboo"><img src="https://images.weserv.nl/?url=https://avatars.githubusercontent.com/u/18319734?v=4&h=96&w=96&fit=cover&mask=circle&maxage=7d" width="48" height="48" alt="@arsaboo" /></a>
   <a href="https://github.com/tankle0"><img src="https://images.weserv.nl/?url=https://avatars.githubusercontent.com/u/63094764?v=4&h=96&w=96&fit=cover&mask=circle&maxage=7d" width="48" height="48" alt="@tankle0" /></a>
+  <a href="https://github.com/MadlyFX"><img src="https://images.weserv.nl/?url=https://avatars.githubusercontent.com/u/4896705?v=4&h=96&w=96&fit=cover&mask=circle&maxage=7d" width="48" height="48" alt="@MadlyFX" /></a>
+  <a href="https://github.com/alyyasser"><img src="https://images.weserv.nl/?url=https://avatars.githubusercontent.com/u/16476111?v=4&h=96&w=96&fit=cover&mask=circle&maxage=7d" width="48" height="48" alt="@alyyasser" /></a>
+  <a href="https://github.com/claude"><img src="https://images.weserv.nl/?url=https://avatars.githubusercontent.com/u/81847?v=4&h=96&w=96&fit=cover&mask=circle&maxage=7d" width="48" height="48" alt="@claude" /></a>
+  <a href="https://github.com/tankle0613-creator"><img src="https://images.weserv.nl/?url=https://avatars.githubusercontent.com/u/248853858?v=4&h=96&w=96&fit=cover&mask=circle&maxage=7d" width="48" height="48" alt="@tankle0613-creator" /></a>
   <a href="https://github.com/Shunamxiao"><img src="https://images.weserv.nl/?url=https://avatars.githubusercontent.com/u/92215296?v=4&h=96&w=96&fit=cover&mask=circle&maxage=7d" width="48" height="48" alt="@Shunamxiao" /></a>
+  <a href="https://github.com/nzhdotme"><img src="https://images.weserv.nl/?url=https://avatars.githubusercontent.com/u/9588882?v=4&h=96&w=96&fit=cover&mask=circle&maxage=7d" width="48" height="48" alt="@nzhdotme" /></a>
+  <a href="https://github.com/mookim-eth"><img src="https://images.weserv.nl/?url=https://avatars.githubusercontent.com/u/97934198?v=4&h=96&w=96&fit=cover&mask=circle&maxage=7d" width="48" height="48" alt="@mookim-eth" /></a>
+  <a href="https://github.com/xinyang920"><img src="https://images.weserv.nl/?url=https://avatars.githubusercontent.com/u/43229479?v=4&h=96&w=96&fit=cover&mask=circle&maxage=7d" width="48" height="48" alt="@xinyang920" /></a>
+  <a href="https://github.com/imgdown"><img src="https://images.weserv.nl/?url=https://avatars.githubusercontent.com/u/348032096?v=4&h=96&w=96&fit=cover&mask=circle&maxage=7d" width="48" height="48" alt="@imgdown" /></a>
+  <a href="https://github.com/X77seven"><img src="https://images.weserv.nl/?url=https://avatars.githubusercontent.com/u/171017641?v=4&h=96&w=96&fit=cover&mask=circle&maxage=7d" width="48" height="48" alt="@X77seven" /></a>
+  <a href="https://github.com/geekqq"><img src="https://images.weserv.nl/?url=https://avatars.githubusercontent.com/u/53326015?v=4&h=96&w=96&fit=cover&mask=circle&maxage=7d" width="48" height="48" alt="@geekqq" /></a>
+  <a href="https://github.com/Sergmay911"><img src="https://images.weserv.nl/?url=https://avatars.githubusercontent.com/u/304439776?v=4&h=96&w=96&fit=cover&mask=circle&maxage=7d" width="48" height="48" alt="@Sergmay911" /></a>
+  <a href="https://github.com/Golden007-prog"><img src="https://images.weserv.nl/?url=https://avatars.githubusercontent.com/u/140976895?v=4&h=96&w=96&fit=cover&mask=circle&maxage=7d" width="48" height="48" alt="@Golden007-prog" /></a>
   <a href="https://github.com/anhnt256"><img src="https://images.weserv.nl/?url=https://avatars.githubusercontent.com/u/19179293?v=4&h=96&w=96&fit=cover&mask=circle&maxage=7d" width="48" height="48" alt="@anhnt256" /></a>
   <a href="https://github.com/kvlshah"><img src="https://images.weserv.nl/?url=https://avatars.githubusercontent.com/u/41369518?v=4&h=96&w=96&fit=cover&mask=circle&maxage=7d" width="48" height="48" alt="@kvlshah" /></a>
   <a href="https://github.com/jayhemnani9910"><img src="https://images.weserv.nl/?url=https://avatars.githubusercontent.com/u/193022578?v=4&h=96&w=96&fit=cover&mask=circle&maxage=7d" width="48" height="48" alt="@jayhemnani9910" /></a>
@@ -367,6 +369,5 @@ EdgeEver ist eine Software für das Self-Hosting. Abgesehen von offiziellen Demo
   <a href="https://github.com/CottonChou"><img src="https://images.weserv.nl/?url=https://avatars.githubusercontent.com/u/17818375?v=4&h=96&w=96&fit=cover&mask=circle&maxage=7d" width="48" height="48" alt="@CottonChou" /></a>
   <a href="https://github.com/AdoShan"><img src="https://images.weserv.nl/?url=https://avatars.githubusercontent.com/u/44154107?v=4&h=96&w=96&fit=cover&mask=circle&maxage=7d" width="48" height="48" alt="@AdoShan" /></a>
   <a href="https://github.com/Crowszzz"><img src="https://images.weserv.nl/?url=https://avatars.githubusercontent.com/u/75199133?v=4&h=96&w=96&fit=cover&mask=circle&maxage=7d" width="48" height="48" alt="@Crowszzz" /></a>
-  <a href="https://github.com/tankle0613-creator"><img src="https://images.weserv.nl/?url=https://avatars.githubusercontent.com/u/248853858?v=4&h=96&w=96&fit=cover&mask=circle&maxage=7d" width="48" height="48" alt="@tankle0613-creator" /></a>
 </p>
 <!-- readme-contributors:end -->
