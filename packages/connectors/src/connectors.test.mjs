@@ -80,10 +80,15 @@ describe("@edgeever/connectors contract and registries", () => {
     }
   });
 
-  test("universal registry exposes email-imap manifest but blocks executing it in cloudflare runtime", () => {
+  test("universal registry exposes email-imap manifest as desktop-only and blocks server runtimes", () => {
     const universal = createUniversalConnectorRegistry();
-    expect(universal.getManifest("email-imap")?.runtimes).toContain("desktop");
+    expect(universal.getManifest("email-imap")?.runtimes).toEqual(["desktop"]);
     expect(() => universal.requireProvider("email-imap", "cloudflare")).toThrow(ConnectorError);
+    expect(() => universal.requireProvider("email-imap", "docker")).toThrow(ConnectorError);
+
+    const nodeRegistry = createNodeConnectorRegistry();
+    expect(() => nodeRegistry.requireProvider("email-imap", "docker")).toThrow(ConnectorError);
+    expect(nodeRegistry.requireProvider("email-imap", "desktop").manifest.id).toBe("email-imap");
   });
 
   test("credential and binding schema validation splits secrets and preserves existing values", () => {
@@ -109,6 +114,30 @@ describe("@edgeever/connectors contract and registries", () => {
 
     const binding = validateBindingConfig(notionProvider.manifest, { maxItems: "15" });
     expect(binding).toEqual({ maxItems: 15 });
+
+    const biBinding = validateBindingConfig(
+      notionProvider.manifest,
+      { maxItems: "10", pushNewLocalMemos: false },
+      { direction: "bidirectional" },
+    );
+    expect(biBinding).toEqual({ maxItems: 10, pushNewLocalMemos: false });
+
+    expect(() => validateBindingConfig(
+      notionProvider.manifest,
+      { maxItems: "10", pushNewLocalMemos: true },
+      { direction: "bidirectional" },
+    )).toThrow(ConnectorError);
+
+    const biWithParent = validateBindingConfig(
+      notionProvider.manifest,
+      { maxItems: "10", pushNewLocalMemos: true, parentPageId: "0123456789abcdef0123456789abcdef" },
+      { direction: "bidirectional" },
+    );
+    expect(biWithParent).toEqual({
+      maxItems: 10,
+      pushNewLocalMemos: true,
+      parentPageId: "0123456789abcdef0123456789abcdef",
+    });
   });
 });
 
@@ -188,6 +217,38 @@ describe("notion provider", () => {
       expectedRevision: "2026-12-05T08:00:00.000Z",
       force: false,
     })).rejects.toMatchObject({ code: "connector_push_conflict", status: 409 });
+
+    // Refuses to silently append duplicate blocks if Notion Markdown PATCH endpoint fails
+    const failingPatchCalls = [];
+    const failingPatchCtx = {
+      config: {},
+      secrets: { integrationToken: "ntn_test" },
+      fetch: async (url, init) => {
+        const pathname = new URL(url).pathname;
+        failingPatchCalls.push({ pathname, method: init?.method ?? "GET" });
+        if (pathname === "/v1/pages/page-1" && (init?.method ?? "GET") === "GET") {
+          return jsonResponse({
+            id: "page-1",
+            object: "page",
+            url: "https://notion.so/page-1",
+            last_edited_time: "2026-12-05T08:00:00.000Z",
+          });
+        }
+        if (pathname === "/v1/pages/page-1/markdown" && init?.method === "PATCH") {
+          return jsonResponse({ message: "Markdown API unavailable" }, 400);
+        }
+        return jsonResponse({ ok: true });
+      },
+    };
+    await expect(notionProvider.push(failingPatchCtx, {
+      memoId: "memo_1",
+      title: "Roadmap",
+      markdown: "Updated",
+      targetExternalId: "page-1",
+      expectedRevision: "2026-12-05T08:00:00.000Z",
+      force: false,
+    })).rejects.toMatchObject({ code: "connector_replace_unsupported", status: 502 });
+    expect(failingPatchCalls.some((c) => c.pathname.includes("/blocks/"))).toBe(false);
 
     // Force overwrite succeeds
     const pushed = await notionProvider.push(ctx, {

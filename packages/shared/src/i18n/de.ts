@@ -1346,6 +1346,7 @@ export const de = {
       }
     },
     "imageCompressionTitle": "Notizbilder komprimieren",
+    "imageCompressionDescription": "Große Bilder vor dem Hochladen in WebP umwandeln, dabei die Breite langer Screenshots erhalten und kleine oder animierte Bilder überspringen. Deaktivieren, um Originale zu behalten.",
     "imageCompressionAria": "Notizbilder komprimieren",
     "showDescendantNotesTitle": "Notizen aus Unter-Notizbüchern anzeigen",
     "showDescendantNotesAria": "Notizen aus Unter-Notizbüchern in übergeordneten Notizbüchern anzeigen",
@@ -2910,6 +2911,7 @@ export const de = {
     "title": "Anhang-Manager",
     "fileCount": "{{count}} Dateien",
     "imageCount": "{{count}} Bilder",
+    "showingRecentCount": "Neueste {{count}} angezeigt",
     "filters": {
       "all": "Alle",
       "image": "Bilder",
@@ -3643,6 +3645,9 @@ export const de = {
     "codeBlock": "Codeblock",
     "copyCode": "Code kopieren",
     "copyCodeLineHint": "{{shortcut}} kopiert die aktuelle Zeile",
+    "codeBlockActions": "Codeblock-Aktionen",
+    "syncCodeLanguageAll": "Sprache auf alle Codeblöcke anwenden",
+    "syncCodeLanguagePlaintext": "Sprache nur auf Klartextblöcke anwenden",
     "codeCopied": "Kopiert",
     "codeCopyFailed": "Kopieren fehlgeschlagen",
     "codeLanguage": "Codesprache",

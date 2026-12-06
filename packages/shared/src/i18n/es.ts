@@ -1346,6 +1346,7 @@ export const es = {
       }
     },
     "imageCompressionTitle": "Comprimir imágenes de notas",
+    "imageCompressionDescription": "Convierte imágenes grandes a WebP antes de subirlas, conservando el ancho de capturas largas y omitiendo imágenes pequeñas o animadas. Desactívalo para conservar siempre los originales.",
     "imageCompressionAria": "Comprimir imágenes de notas",
     "showDescendantNotesTitle": "Mostrar notas de subcuadernos",
     "showDescendantNotesAria": "Mostrar notas de subcuadernos en los cuadernos superiores",
@@ -2910,6 +2911,7 @@ export const es = {
     "title": "Gestor de archivos adjuntos",
     "fileCount": "{{count}} archivos",
     "imageCount": "{{count}} imágenes",
+    "showingRecentCount": "Mostrando los últimos {{count}}",
     "filters": {
       "all": "Todos",
       "image": "Imágenes",
@@ -3643,6 +3645,9 @@ export const es = {
     "codeBlock": "Bloque de código",
     "copyCode": "Copiar código",
     "copyCodeLineHint": "{{shortcut}} copia la línea actual",
+    "codeBlockActions": "Acciones del bloque de código",
+    "syncCodeLanguageAll": "Aplicar idioma a todos los bloques de código",
+    "syncCodeLanguagePlaintext": "Aplicar idioma solo a los bloques de texto plano",
     "codeCopied": "Copiado",
     "codeCopyFailed": "Error al copiar",
     "codeLanguage": "Lenguaje de programación",

@@ -1346,6 +1346,7 @@ export const fr = {
       }
     },
     imageCompressionTitle: "Compresser les images des notes",
+    imageCompressionDescription: "Convertit les grandes images en WebP avant l'envoi tout en préservant la largeur des captures longues et en ignorant les petites images ou animations. Désactivez pour garder les originaux.",
     imageCompressionAria: "Compresser les images des notes",
     showDescendantNotesTitle: "Afficher les notes des sous-carnets",
     showDescendantNotesAria: "Afficher les notes des sous-carnets dans les carnets parents",
@@ -2910,6 +2911,7 @@ export const fr = {
     title: "Gestionnaire de pièces jointes",
     fileCount: "{{count}} fichiers",
     imageCount: "{{count}} images",
+    showingRecentCount: "{{count}} les plus récents affichés",
     filters: {
       all: "Tous",
       image: "Images",
@@ -3643,6 +3645,9 @@ export const fr = {
     codeBlock: "Bloc de code",
     copyCode: "Copier le code",
     copyCodeLineHint: "{{shortcut}} copie la ligne active",
+    codeBlockActions: "Actions du bloc de code",
+    syncCodeLanguageAll: "Appliquer le langage à tous les blocs de code",
+    syncCodeLanguagePlaintext: "Appliquer le langage aux blocs de texte brut uniquement",
     codeCopied: "Copié",
     codeCopyFailed: "Échec de la copie",
     codeLanguage: "Langage du code",

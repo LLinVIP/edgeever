@@ -234,4 +234,41 @@ describe("MCP connector tools", () => {
     expect(() => validateCompanionTool("create_connector", { providerId: "notion", name: "X" }))
       .toThrow(/not available/);
   });
+
+  test("keeps Docker server runtime aligned with Cloudflare: Email IMAP can be configured via MCP but executes only on desktop", async () => {
+    const fixture = createFixture();
+    fixture.context.env.EDGE_EVER_RUNTIME = "self-hosted-bun";
+
+    const providers = await fixture.call("list_connector_providers");
+    expect(providers.runtime).toBe("docker");
+    expect(providers.providers.find((provider) => provider.id === "email-imap")?.runtimes).toEqual(["desktop"]);
+
+    const { connector } = await fixture.call("create_connector", {
+      providerId: "email-imap",
+      name: "Gmail",
+      config: { host: "imap.gmail.com", port: 993, tls: true, username: "me@gmail.com" },
+      secrets: { password: "abcd efgh ijkl mnop" },
+    });
+
+    await expect(
+      fixture.call("test_connector", { connectorId: connector.id }),
+    ).rejects.toMatchObject({ status: 400, code: "connector_runtime_unsupported" });
+
+    const { binding } = await fixture.call("create_connector_binding", {
+      connectorId: connector.id,
+      name: "Gmail EdgeEver Label",
+      notebookId: "nb_mcp_conn",
+      config: { mailbox: "EdgeEver" },
+      scheduleCron: "0 * * * *",
+      scheduleTimezone: "Asia/Shanghai",
+    });
+    expect(binding.executorDeviceId).toBeNull();
+
+    await expect(
+      fixture.call("run_connector_binding", {
+        connectorId: connector.id,
+        bindingId: binding.id,
+      }),
+    ).rejects.toMatchObject({ status: 400, code: "connector_runtime_unsupported" });
+  });
 });
