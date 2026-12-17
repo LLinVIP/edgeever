@@ -1,4 +1,10 @@
-import { initialWorkspaceSelection } from "@/lib/workspace-url";
+import {
+  consumeIncomingWorkspaceRouteUrl,
+  createWorkspaceUrlSyncTracker,
+  initialWorkspaceSelection,
+  recordProgrammaticWorkspaceUrl,
+} from "@/lib/workspace-url";
+import { EditorPane, NotebookPane } from "@/lib/workspace-panes";
 import { DesktopAttachmentWritebacks } from "./attachments/DesktopAttachmentWritebacks";
 import { useNoteImport } from "@/lib/note-import/use-note-import";
 import { getRecentNotebookUpdate, getStartupNotebookTarget, resolveStartupNotebook, type StartupNotebookPreference } from "@edgeever/shared";
@@ -163,7 +169,6 @@ import { prefersChineseContent } from "@/lib/bilingual-content-locale";
 const findInboxNotebookId = (notebooks: Notebook[]) =>
   notebooks.find((notebook) => notebook.id === "nb_inbox" || notebook.slug === "inbox" || notebook.name === "等待分类")?.id ?? null;
 
-const EditorPane = lazyWithRetry(() => import("./EditorPane").then((module) => ({ default: module.EditorPane })));
 const DiagramEditorPane = lazyWithRetry(() => import("./DiagramEditorPane"));
 const TableEditorPane = lazyWithRetry(() => import("./TableEditorPane"));
 const PosterEditorPane = lazyWithRetry(() => import("./PosterEditorPane"));
@@ -172,7 +177,6 @@ const InfographicEditorPane = lazyWithRetry(() => import("./InfographicEditorPan
 const AssetsPane = lazyWithRetry(() => import("./AssetsPane").then((module) => ({ default: module.AssetsPane })));
 const SettingsPane = lazyWithRetry(() => import("./SettingsPane").then((module) => ({ default: module.SettingsPane })));
 const PluginMarketplacePane = lazyWithRetry(() => import("./PluginMarketplacePane").then((module) => ({ default: module.PluginMarketplacePane })));
-const NotebookPane = lazyWithRetry(() => import("./NotebookPane").then((module) => ({ default: module.NotebookPane })));
 const WeChatImportSetupNotice = lazyWithRetry(() => import("./settings/WeChatImportSetup").then((module) => ({ default: module.WeChatImportSetupNotice })));
 const EvernoteImportGuidePane = lazyWithRetry(() =>
   import("./EvernoteImportGuidePane").then((module) => ({ default: module.EvernoteImportGuidePane }))
@@ -657,19 +661,18 @@ export const WorkspaceApp = ({
   const [isPullRefreshing, setIsPullRefreshing] = useState(false);
   const isPullRefreshingRef = useRef(false);
   const urlNavigationModeRef = useRef<"push" | "replace">("replace");
-  const lastSyncedUrlRef = useRef(route.rawUrl);
-  const applyingRouteUrlRef = useRef<string | null>(null);
+  const urlSyncTrackerRef = useRef(createWorkspaceUrlSyncTracker(route.rawUrl));
 
   const markUserUrlNavigation = useCallback(() => {
     urlNavigationModeRef.current = "push";
   }, []);
 
   const navigateToolRoute = useCallback((path: string) => {
-    lastSyncedUrlRef.current = path;
-    applyingRouteUrlRef.current = null;
     urlNavigationModeRef.current = "replace";
-    navigateWorkspaceTo(path);
-  }, [navigateWorkspaceTo]);
+    if (recordProgrammaticWorkspaceUrl(urlSyncTrackerRef.current, route.rawUrl, path)) {
+      navigateWorkspaceTo(path);
+    }
+  }, [navigateWorkspaceTo, route.rawUrl]);
 
   const [mobileListActionsOpen, setMobileListActionsOpen] = useState(false);
   const [mobileMoveOpen, setMobileMoveOpen] = useState(false);
@@ -959,11 +962,11 @@ export const WorkspaceApp = ({
     setCreatedMemoEditId(null);
     clearMemoSelection();
 
-    lastSyncedUrlRef.current = WORKSPACE_HOME_PATH;
-    applyingRouteUrlRef.current = null;
     urlNavigationModeRef.current = "replace";
-    navigateWorkspaceHome({ replace: true });
-  }, [applyMobileEditorReturnPreview, clearMemoSelection, navigateWorkspaceHome, route.mobileEditorReturnMemoId]);
+    if (recordProgrammaticWorkspaceUrl(urlSyncTrackerRef.current, route.rawUrl, WORKSPACE_HOME_PATH)) {
+      navigateWorkspaceHome({ replace: true });
+    }
+  }, [applyMobileEditorReturnPreview, clearMemoSelection, navigateWorkspaceHome, route.mobileEditorReturnMemoId, route.rawUrl]);
 
   const enterMemoSelectionMode = useCallback(() => {
     beginMemoSelection();
@@ -1012,7 +1015,7 @@ export const WorkspaceApp = ({
     let timeoutId: number | null = null;
     let idleId: number | null = null;
     const prefetchEditor = () => {
-      void import("./EditorPane");
+      void EditorPane.preload().catch(() => undefined);
     };
     const idleWindow = window as Window & {
       requestIdleCallback?: (callback: () => void, options?: { timeout: number }) => number;
@@ -1031,16 +1034,14 @@ export const WorkspaceApp = ({
 
   useEffect(() => {
     const currentUrl = route.rawUrl;
-    if (currentUrl === lastSyncedUrlRef.current) {
-      return;
-    }
-
     if (route.mobileEditorReturnMemoId) {
       return;
     }
 
-    lastSyncedUrlRef.current = currentUrl;
-    applyingRouteUrlRef.current = currentUrl;
+    if (!consumeIncomingWorkspaceRouteUrl(urlSyncTrackerRef.current, currentUrl)) {
+      return;
+    }
+
     urlNavigationModeRef.current = "replace";
 
     if (route.isSettings) {
@@ -1126,8 +1127,9 @@ export const WorkspaceApp = ({
       : null;
 
   useEffect(() => {
-    if (applyingRouteUrlRef.current === route.rawUrl) {
-      applyingRouteUrlRef.current = null;
+    const tracker = urlSyncTrackerRef.current;
+    if (tracker.applyingRouteUrl === route.rawUrl) {
+      tracker.applyingRouteUrl = null;
       return;
     }
     if (route.mobileEditorReturnMemoId || rendererRecoveryMode) return;
@@ -1137,8 +1139,9 @@ export const WorkspaceApp = ({
       if (route.isToolRoute) {
         const mode = urlNavigationModeRef.current;
         urlNavigationModeRef.current = "replace";
-        lastSyncedUrlRef.current = WORKSPACE_HOME_PATH;
-        navigateWorkspaceTo(WORKSPACE_HOME_PATH, { replace: mode === "replace" });
+        if (recordProgrammaticWorkspaceUrl(tracker, route.rawUrl, WORKSPACE_HOME_PATH)) {
+          navigateWorkspaceTo(WORKSPACE_HOME_PATH, { replace: mode === "replace" });
+        }
       }
       return;
     }
@@ -1153,15 +1156,18 @@ export const WorkspaceApp = ({
     });
 
     if (desiredUrl === route.rawUrl) {
-      lastSyncedUrlRef.current = desiredUrl;
+      if (tracker.pendingUrls.length === 0) {
+        tracker.lastSyncedUrl = desiredUrl;
+      }
       urlNavigationModeRef.current = "replace";
       return;
     }
 
     const mode = urlNavigationModeRef.current;
     urlNavigationModeRef.current = "replace";
-    lastSyncedUrlRef.current = desiredUrl;
-    navigateWorkspaceTo(desiredUrl, { replace: mode === "replace" });
+    if (recordProgrammaticWorkspaceUrl(tracker, route.rawUrl, desiredUrl)) {
+      navigateWorkspaceTo(desiredUrl, { replace: mode === "replace" });
+    }
   }, [
     effectiveUrlMemoId,
     effectiveUrlTableViewId,
