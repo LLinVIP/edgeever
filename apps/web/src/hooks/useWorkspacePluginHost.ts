@@ -9,6 +9,7 @@ import { createPluginCatalogAdapter } from "@/lib/plugins/plugin-catalog-sync";
 import { EdgeEverPluginHost, type RegisteredPluginPanel } from "@/lib/plugins/plugin-host";
 import { loadResolvedPluginMarketplace } from "@/lib/plugins/plugin-marketplace";
 import { createPluginScheduleAdapter } from "@/lib/plugins/plugin-schedule-adapter";
+import { createDesktopWindowMaterialAdapter } from "@/lib/plugins/plugin-window-material-adapter";
 import { hasAcknowledgedPluginTrustWarning } from "@/lib/plugins/plugin-trust";
 import { updateOfficialMarketplacePlugins } from "@/lib/plugins/plugin-updates";
 import { createPublicNetworkAdapter } from "@/lib/plugins/public-network-adapter";
@@ -30,6 +31,8 @@ type UseWorkspacePluginHostOptions = {
   queryClient: QueryClient;
   setAppNoticeDialog: Dispatch<SetStateAction<AppNoticeDialogState | null>>;
   t: (key: string) => string;
+  onOpenWorkspacePluginPanel?: () => void;
+  onWorkspacePluginPanelClosed?: () => void;
 };
 
 export const useWorkspacePluginHost = ({
@@ -39,6 +42,8 @@ export const useWorkspacePluginHost = ({
   queryClient,
   setAppNoticeDialog,
   t,
+  onOpenWorkspacePluginPanel,
+  onWorkspacePluginPanelClosed,
 }: UseWorkspacePluginHostOptions) => {
   const [pendingCatalogTrustPluginIds, setPendingCatalogTrustPluginIds] = useState<string[]>([]);
   const scheduledTaskDeviceId = useMemo(
@@ -56,6 +61,10 @@ export const useWorkspacePluginHost = ({
     formatError: (code, adapterId) => formatPluginLocalAgentError(code, adapterId, (key) => t(key)),
   }), [t]);
   const pluginCatalogAdapter = useMemo(() => demoMode ? undefined : createPluginCatalogAdapter(), [demoMode]);
+  const pluginWindowMaterialAdapter = useMemo(
+    () => createDesktopWindowMaterialAdapter(window.edgeeverDesktop),
+    [],
+  );
 
   const pluginHost = useMemo(() => new EdgeEverPluginHost({
     repository,
@@ -65,6 +74,7 @@ export const useWorkspacePluginHost = ({
     onNotice: (message) => setAppNoticeDialog({ title: t("plugins.noticeTitle"), description: message }),
     scheduleAdapter: pluginScheduleAdapter,
     catalogAdapter: pluginCatalogAdapter,
+    windowMaterialAdapter: pluginWindowMaterialAdapter,
     onWorkspaceChanged: async () => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["memos"] }),
@@ -81,6 +91,7 @@ export const useWorkspacePluginHost = ({
     pluginCatalogAdapter,
     pluginPublicNetworkAdapter,
     pluginScheduleAdapter,
+    pluginWindowMaterialAdapter,
     queryClient,
     repository,
     setAppNoticeDialog,
@@ -235,6 +246,14 @@ export const useWorkspacePluginHost = ({
     panel: RegisteredPluginPanel;
     options?: PluginPanelOpenOptions;
   } | null>(null);
+  const [activeWorkspacePluginPanel, setActiveWorkspacePluginPanel] = useState<{
+    panel: RegisteredPluginPanel;
+    options?: PluginPanelOpenOptions;
+  } | null>(null);
+  const onOpenWorkspacePluginPanelRef = useRef(onOpenWorkspacePluginPanel);
+  const onWorkspacePluginPanelClosedRef = useRef(onWorkspacePluginPanelClosed);
+  onOpenWorkspacePluginPanelRef.current = onOpenWorkspacePluginPanel;
+  onWorkspacePluginPanelClosedRef.current = onWorkspacePluginPanelClosed;
   const [activePluginNotification, setActivePluginNotification] = useState<{
     pluginId: string;
     input: PluginNotificationInput;
@@ -247,15 +266,32 @@ export const useWorkspacePluginHost = ({
       const panel = pluginHost.getSnapshot().panels.find((candidate) =>
         candidate.pluginId === pluginId && candidate.id === panelId);
       if (!panel) throw new Error("Plugin panel is not registered.");
+      if (panel.presentation === "workspace") {
+        setActiveWorkspacePluginPanel({ panel, options });
+        onOpenWorkspacePluginPanelRef.current?.();
+        return;
+      }
       setRequestedPluginPanel({ panel, options });
     },
   }), [pluginHost]);
 
   useEffect(() => {
     const unsubscribe = pluginHost.subscribe(() => {
-      setRequestedPluginPanel((current) => current && pluginHost.getSnapshot().panels.some(
+      const panels = pluginHost.getSnapshot().panels;
+      setRequestedPluginPanel((current) => current && panels.some(
         (panel) => panel.pluginId === current.panel.pluginId && panel.id === current.panel.id,
       ) ? current : null);
+      setActiveWorkspacePluginPanel((current) => {
+        if (!current) return null;
+        const stillRegistered = panels.some(
+          (panel) => panel.pluginId === current.panel.pluginId && panel.id === current.panel.id,
+        );
+        if (!stillRegistered) {
+          onWorkspacePluginPanelClosedRef.current?.();
+          return null;
+        }
+        return current;
+      });
     });
     return () => {
       unsubscribe();
@@ -269,6 +305,8 @@ export const useWorkspacePluginHost = ({
     setPendingCatalogTrustPluginIds,
     requestedPluginPanel,
     setRequestedPluginPanel,
+    activeWorkspacePluginPanel,
+    setActiveWorkspacePluginPanel,
     activePluginNotification,
     setActivePluginNotification,
     pluginNavigationRequestIdRef,

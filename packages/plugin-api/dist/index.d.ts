@@ -1,15 +1,34 @@
 import type { PluginNoteKind, PluginContentDocument, PluginDiagramGraph, PluginDiagramEditInput, PluginTableDocument, PluginTableEditInput, PluginPosterDocument, PluginPosterEditInput, PluginInfographicDocument, PluginInfographicEditInput } from "./structured-notes";
-import type { PluginWorkbenchWidget } from "./workbench";
 import type { PluginSettingValue } from "./manifest";
 import type { PluginThemeState } from "./theme";
 import type { PluginJsonValue, PluginPanel, PluginPanelActionVariant, PluginPanelOpenOptions } from "./panel-chrome";
 export * from "./structured-notes";
-export * from "./workbench";
 export type { ExtensionPlatform, LocalizedExtensionMetadata, ExtensionLocales, } from "./extension-common";
 export { PLUGIN_API_VERSION, PLUGIN_PERMISSIONS, parseExtensionManifest, type PluginPermission, type PluginManifest, type PluginSettingListItem, type PluginSettingList, type PluginSettingField, type PluginSettingsSchema, type PluginSettingValue, type ExtensionManifest, } from "./manifest";
 export { THEME_API_VERSION, THEME_TOKEN_NAMES, defineTheme, resolveThemeTokens, getThemeContrastWarnings, type ThemeTokenName, type ThemeTokens, type ThemeManifest, type PluginThemeState, type ThemeContrastWarning, type ParseExtensionManifestOptions, } from "./theme";
 export { MARKETPLACE_REGISTRY_VERSION, isReservedMarketplacePluginId, parseMarketplaceRegistry, mergeCommunityMarketplace, rememberMarketplaceRevocations, type MarketplaceEntry, type MarketplaceRevocation, type MarketplaceRegistry, } from "./marketplace";
 export { normalizePluginPanelChrome, type PluginJsonValue, type PluginPanelPresentation, type PluginPanelPurpose, type PluginPanelOpenOptions, type PluginPanelActionVariant, type PluginPanelAction, type PluginPanelSelectOption, type PluginPanelToolbarItem, type PluginPanelEmptyState, type PluginPanelChrome, type PluginPanelShell, type PluginPanelMountContext, type PluginPanelCloseDecision, type PluginPanel, } from "./panel-chrome";
+export declare const PLUGIN_WINDOW_MATERIALS: readonly ["none", "glass", "mica", "sidebar", "hud"];
+export type PluginWindowMaterial = (typeof PLUGIN_WINDOW_MATERIALS)[number];
+export type PluginWindowPlatform = "darwin" | "win32" | "linux" | "web";
+export interface PluginWindowCapabilities {
+    platform: PluginWindowPlatform;
+    supportsMaterial: boolean;
+    materials: PluginWindowMaterial[];
+}
+export interface PluginWindowMaterialOptions {
+    material: PluginWindowMaterial;
+    /**
+     * When true (default for non-"none" materials), makes the native window background
+     * transparent so CSS translucent surfaces can show system vibrancy/acrylic behind them.
+     */
+    transparentBackground?: boolean;
+}
+export interface PluginWindowMaterialResult {
+    applied: boolean;
+    material: PluginWindowMaterial;
+    transparentBackground: boolean;
+}
 export declare const PLUGIN_API_ERROR_CODES: readonly ["NOTE_CONFLICT", "RESOURCE_CONFLICT", "INVALID_MARKDOWN_EDIT", "STRUCTURED_NOTE_REQUIRED", "INVALID_STRUCTURED_EDIT", "NOTE_TYPE_MISMATCH", "TABLE_DATA_CHANGES_REQUIRED", "HOST_UPGRADE_REQUIRED"];
 export type PluginApiErrorCode = (typeof PLUGIN_API_ERROR_CODES)[number];
 export interface PluginApiError extends Error {
@@ -245,7 +264,7 @@ export interface PluginEmbedRenderer {
     type: string;
     mount(container: HTMLElement, embed: PluginEmbedInstance): void | (() => void) | Promise<void | (() => void)>;
 }
-export declare const PLUGIN_SIDEBAR_ICONS: readonly ["list-todo", "calendar", "bell", "inbox", "sparkles", "bookmark", "compass", "puzzle", "rss", "network"];
+export declare const PLUGIN_SIDEBAR_ICONS: readonly ["layout-grid", "list-todo", "calendar", "bell", "inbox", "sparkles", "bookmark", "compass", "puzzle", "rss", "network"];
 export type PluginSidebarIcon = (typeof PLUGIN_SIDEBAR_ICONS)[number];
 export type PluginSidebarBadgeTone = "default" | "danger";
 export interface PluginSidebarItemInput {
@@ -254,6 +273,7 @@ export interface PluginSidebarItemInput {
     icon?: PluginSidebarIcon;
     badge?: number | null;
     badgeTone?: PluginSidebarBadgeTone;
+    active?: boolean;
     onClick: () => void | Promise<void>;
 }
 export interface PluginSidebarItemUpdate {
@@ -261,6 +281,7 @@ export interface PluginSidebarItemUpdate {
     icon?: PluginSidebarIcon;
     badge?: number | null;
     badgeTone?: PluginSidebarBadgeTone;
+    active?: boolean;
 }
 export interface PluginSidebarItemHandle {
     update(patch: PluginSidebarItemUpdate): void;
@@ -543,13 +564,13 @@ export interface PluginContext {
         theme: {
             get(): PluginThemeState;
         };
+        window: {
+            getCapabilities(): Promise<PluginWindowCapabilities>;
+            setMaterial(options: PluginWindowMaterialOptions | null): Promise<PluginWindowMaterialResult>;
+        };
         panels: {
             register(panel: PluginPanel): () => void;
             open(panelId: string, options?: PluginPanelOpenOptions): Promise<void>;
-        };
-        workbench: {
-            registerWidget(widget: PluginWorkbenchWidget): () => void;
-            open(): Promise<void>;
         };
     };
 }

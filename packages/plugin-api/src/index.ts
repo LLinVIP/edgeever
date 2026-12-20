@@ -10,7 +10,6 @@ import type {
   PluginInfographicDocument,
   PluginInfographicEditInput,
 } from "./structured-notes";
-import type { PluginWorkbenchWidget } from "./workbench";
 import type { PluginSettingValue } from "./manifest";
 import type { PluginThemeState } from "./theme";
 import type {
@@ -21,7 +20,6 @@ import type {
 } from "./panel-chrome";
 
 export * from "./structured-notes";
-export * from "./workbench";
 export type {
   ExtensionPlatform,
   LocalizedExtensionMetadata,
@@ -80,6 +78,38 @@ export {
   type PluginPanelCloseDecision,
   type PluginPanel,
 } from "./panel-chrome";
+
+export const PLUGIN_WINDOW_MATERIALS = [
+  "none",
+  "glass",
+  "mica",
+  "sidebar",
+  "hud",
+] as const;
+export type PluginWindowMaterial = (typeof PLUGIN_WINDOW_MATERIALS)[number];
+
+export type PluginWindowPlatform = "darwin" | "win32" | "linux" | "web";
+
+export interface PluginWindowCapabilities {
+  platform: PluginWindowPlatform;
+  supportsMaterial: boolean;
+  materials: PluginWindowMaterial[];
+}
+
+export interface PluginWindowMaterialOptions {
+  material: PluginWindowMaterial;
+  /**
+   * When true (default for non-"none" materials), makes the native window background
+   * transparent so CSS translucent surfaces can show system vibrancy/acrylic behind them.
+   */
+  transparentBackground?: boolean;
+}
+
+export interface PluginWindowMaterialResult {
+  applied: boolean;
+  material: PluginWindowMaterial;
+  transparentBackground: boolean;
+}
 
 export const PLUGIN_API_ERROR_CODES = [
   "NOTE_CONFLICT",
@@ -321,6 +351,7 @@ export interface PluginEmbedRenderer {
 }
 
 export const PLUGIN_SIDEBAR_ICONS = [
+  "layout-grid",
   "list-todo",
   "calendar",
   "bell",
@@ -342,6 +373,7 @@ export interface PluginSidebarItemInput {
   icon?: PluginSidebarIcon;
   badge?: number | null;
   badgeTone?: PluginSidebarBadgeTone;
+  active?: boolean;
   onClick: () => void | Promise<void>;
 }
 
@@ -350,6 +382,7 @@ export interface PluginSidebarItemUpdate {
   icon?: PluginSidebarIcon;
   badge?: number | null;
   badgeTone?: PluginSidebarBadgeTone;
+  active?: boolean;
 }
 
 export interface PluginSidebarItemHandle {
@@ -540,13 +573,13 @@ export interface PluginContext {
     theme: {
       get(): PluginThemeState;
     };
+    window: {
+      getCapabilities(): Promise<PluginWindowCapabilities>;
+      setMaterial(options: PluginWindowMaterialOptions | null): Promise<PluginWindowMaterialResult>;
+    };
     panels: {
       register(panel: PluginPanel): () => void;
       open(panelId: string, options?: PluginPanelOpenOptions): Promise<void>;
-    };
-    workbench: {
-      registerWidget(widget: PluginWorkbenchWidget): () => void;
-      open(): Promise<void>;
     };
   };
 }
