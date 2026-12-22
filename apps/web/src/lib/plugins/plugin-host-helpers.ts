@@ -20,6 +20,8 @@ import {
   type PluginSettingValue,
   type PluginSidebarBadgeTone,
   type PluginSidebarIcon,
+  type PluginSidebarView,
+  type PluginSidebarViewLayout,
   type PluginTemplate,
 } from "@edgeever/plugin-api";
 import type { MemoDetail } from "@edgeever/shared";
@@ -28,11 +30,14 @@ import type { RepositoryMutationEvent } from "@/lib/repository-events";
 import { extensionManifestsEqual } from "@/lib/plugins/github-plugin-distribution";
 import { pluginNoteKind } from "./structured-note-api";
 import type {
+  ActivePluginProgress,
   ExtensionInstallSource,
   InstalledExtension,
   PluginHostSnapshot,
   RegisteredPluginEditorAction,
   RegisteredPluginSidebarItem,
+  RegisteredPluginSidebarView,
+  RunningPluginCommand,
 } from "./plugin-host-types";
 import type {
   PluginCommand,
@@ -49,6 +54,7 @@ export const STORAGE_PREFIX = "edgeever.plugin-data.v1";
 export const SETTINGS_STORAGE_PREFIX = "edgeever.plugin-settings.v1";
 
 export const MAX_SIDEBAR_ITEMS_PER_PLUGIN = 2;
+export const MAX_SIDEBAR_VIEWS_PER_PLUGIN = 1;
 export const MAX_EDITOR_ACTIONS_PER_PLUGIN = 4;
 
 export const readStorageItem = (key: string) => {
@@ -330,6 +336,19 @@ export const normalizeSidebarIcon = (icon: unknown): PluginSidebarIcon => {
   return icon as PluginSidebarIcon;
 };
 
+export const normalizeSidebarViewTitle = (title: unknown) => {
+  if (typeof title !== "string") throw new Error("Plugin sidebar view title must be a string.");
+  const trimmed = title.trim().slice(0, 40);
+  if (!trimmed) throw new Error("Plugin sidebar view title is required.");
+  return trimmed;
+};
+
+export const normalizeSidebarViewLayout = (layout: unknown): PluginSidebarViewLayout => {
+  if (layout === undefined) return "two-column";
+  if (layout === "two-column" || layout === "three-column") return layout;
+  throw new Error("Unsupported plugin sidebar view layout.");
+};
+
 export const normalizeSidebarBadge = (badge: unknown): number | null => {
   if (badge === undefined || badge === null) return null;
   if (typeof badge !== "number" || !Number.isFinite(badge) || badge < 0) {
@@ -399,13 +418,32 @@ export const emitRepositoryMutationEvent = (
   emit("workspace.synced", { bootstrapped: event.bootstrapped, changed: event.changed });
 };
 
+export const createEmptyPluginHostSnapshot = (): PluginHostSnapshot => ({
+  catalogErrors: [],
+  extensions: [],
+  commands: [],
+  runningCommands: [],
+  activeProgress: [],
+  panels: [],
+  embeds: [],
+  sidebarItems: [],
+  sidebarViews: [],
+  editorActions: [],
+  inlineFieldActionKeys: [],
+  activeThemeId: null,
+  themeState: { appearance: "light", activeThemeId: null, applied: false, tokens: {} },
+});
+
 export const createPluginHostSnapshot = (input: {
   catalogErrors: PluginHostSnapshot["catalogErrors"];
   extensions: InstalledExtension[];
   commands: Map<string, PluginCommand & { pluginId: string }>;
+  runningCommands: Map<string, RunningPluginCommand>;
+  activeProgress: ActivePluginProgress[];
   panels: Map<string, PluginPanel & { pluginId: string }>;
   embeds: Map<string, PluginEmbedRenderer & { pluginId: string }>;
   sidebarItems: Map<string, RegisteredPluginSidebarItem & { onClick: () => void | Promise<void> }>;
+  sidebarViews: Map<string, PluginSidebarView & { pluginId: string; icon: PluginSidebarIcon; layout: PluginSidebarViewLayout }>;
   editorActions: Map<string, RegisteredPluginEditorAction & { run: () => void | Promise<void> }>;
   inlineFieldActions: Map<string, { pluginId: string; id: string; keys: Set<string>; onClick: (info: PluginInlineFieldClickInfo) => void | Promise<void> }>;
   activeThemeId: string | null;
@@ -420,6 +458,8 @@ export const createPluginHostSnapshot = (input: {
     listed: listed === false ? false : undefined,
     menu: menu === false ? false : undefined,
   })),
+  runningCommands: [...input.runningCommands.values()].map((item) => ({ ...item })),
+  activeProgress: input.activeProgress.map((item) => ({ ...item })),
   panels: [...input.panels.values()].map(({ pluginId, id, title, purpose, presentation }) => ({
     pluginId,
     id,
@@ -436,6 +476,13 @@ export const createPluginHostSnapshot = (input: {
     badge,
     badgeTone,
     active,
+  })),
+  sidebarViews: [...input.sidebarViews.values()].map(({ pluginId, id, title, icon, layout }): RegisteredPluginSidebarView => ({
+    pluginId,
+    id,
+    title,
+    icon,
+    layout,
   })),
   editorActions: [...input.editorActions.values()].map(({ pluginId, id, title, icon, scope }) => ({
     pluginId,
