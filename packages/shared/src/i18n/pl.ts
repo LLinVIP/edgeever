@@ -1382,9 +1382,18 @@ export const pl = {
     sourcePlaceholder: "https://github.com/owner/edgeever-plugin",
     install: "Zainstaluj",
     restoreFailed: "Nie udało się przywrócić niektórych wtyczek lub motywów. Sprawdź poniższe błędy i spróbuj ponownie.",
+    platform: {
+      desktopOnly: "Tylko w wersji na komputer",
+      unsupported: "Niedostępne na tej platformie",
+    },
     installing: "Instalowanie…",
     empty: "W tym obszarze roboczym nie zainstalowano jeszcze wtyczek ani motywów.",
-    syncDescription: "Lista instalacji jest powiązana z tym obszarem roboczym w wersji Web i desktopowej. Ustawienia i sekrety pozostają na tym urządzeniu.",
+    syncDescription: "Lista zainstalowanych wtyczek synchronizuje się między urządzeniami. AI wtyczek podąża za bieżącym trybem Agenta (wbudowany lub lokalny agent).",
+    aiMode: {
+      builtin: "AI wtyczki podąża za bieżącym trybem Agenta: Wbudowany agent.",
+      local: "AI wtyczki podąża za bieżącym trybem Agenta: Lokalny agent (ACP) · {{agent}}.",
+      configure: "Zmień",
+    },
     permissions: {
       publicNetwork: "Odczyt treści z dowolnej publicznej strony internetowej",
     },
@@ -2063,6 +2072,8 @@ export const pl = {
       localLoginRequired: "Ten lokalny agent wymaga zalogowania. Zaloguj się w Ustawienia → Modele i agenci, a potem spróbuj ponownie.",
       workbuddyLoginRequired: "WorkBuddy ACP nie mógł użyć zapisanego logowania. Wybierz metodę logowania ACP w Ustawienia → Modele i agenci, a potem spróbuj ponownie.",
       agentRefused: "Lokalny agent odrzucił to żądanie. Sprawdź jego stan logowania lub ustawienia modelu, a potem spróbuj ponownie.",
+      localConnectionTimeout: "Przekroczono limit czasu połączenia z lokalnym agentem. Sprawdź jego stan oraz ustawienia sieci lub proxy albo przełącz na wbudowanego asystenta i spróbuj ponownie.",
+      localConnectionFailed: "Nie udało się połączyć z lokalnym agentem. Sprawdź jego stan w Ustawienia → Modele i agenci albo przełącz na wbudowanego asystenta i spróbuj ponownie.",
       unavailable: "Zaloguj się na konto osobiste, aby wysłać wiadomość. W trybie demo i bez zalogowania nie można używać wbudowanego asystenta.",
       proposalConfirm: "Zastosuj w notatce",
       proposalReject: "Nie stosuj",
@@ -4393,5 +4404,14 @@ export const pl = {
       diagramReadOnly: "Diagram tylko do odczytu",
       diagramReadOnlyHint: "Diagramy wizualne można obecnie edytować w wersji Web i desktopowej.",
     },
+  },
+  legal: {
+    title: "Licencja open source i nota prawna",
+    summary: "To oprogramowanie jest udostępniane na licencji GNU Affero General Public License v3.0 (AGPL-3.0) BEZ ŻADNEJ GWARANCJI. Możesz z niego korzystać, modyfikować je i rozpowszechniać na warunkach AGPL-3.0.",
+    networkSourceOffer: "Zgodnie z sekcją 13 licencji AGPL-3.0 każdy operator udostępniający zmodyfikowaną wersję przez sieć musi bezpłatnie udostępnić użytkownikom pełny odpowiadający kod źródłowy.",
+    viewLicense: "Zobacz licencję AGPL-3.0",
+    sourceCode: "Kod źródłowy",
+    trademarkPolicy: "Polityka znaków towarowych",
+    noWarrantyShort: "AGPL-3.0 · Brak gwarancji",
   },
 } as const;

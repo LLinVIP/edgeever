@@ -1535,9 +1535,18 @@ export const de = {
     "sourcePlaceholder": "https://github.com/owner/edgeever-plugin",
     "install": "Installieren",
     restoreFailed: "Einige Plugins oder Designs konnten nicht wiederhergestellt werden. Prüfe die folgenden Fehler und versuche es erneut.",
+    "platform": {
+      "desktopOnly": "Nur für Desktop",
+      "unsupported": "Auf dieser Plattform nicht verfügbar",
+    },
     "installing": "Wird installiert…",
     "empty": "In diesem Arbeitsbereich sind noch keine Plugins oder Designs installiert.",
-    "syncDescription": "Die Installationsliste folgt diesem Arbeitsbereich im Web und auf dem Desktop. Einstellungen und Geheimnisse verbleiben auf diesem Gerät.",
+    "syncDescription": "Die Liste installierter Plugins wird geräteübergreifend synchronisiert. Plugin-KI folgt dem aktuellen Agent-Modus (integrierter oder lokaler Agent).",
+    "aiMode": {
+      "builtin": "Plugin-KI folgt dem aktuellen Agent-Modus: Integrierter Agent.",
+      "local": "Plugin-KI folgt dem aktuellen Agent-Modus: Lokaler Agent (ACP) · {{agent}}.",
+      "configure": "Ändern",
+    },
     "permissions": {
       "publicNetwork": "Inhalte von beliebigen öffentlichen Websites lesen"
     },
@@ -2225,6 +2234,8 @@ export const de = {
       "localLoginRequired": "Dieser lokale Agent erfordert eine Anmeldung. Melden Sie sich unter Einstellungen → Modelle & Agenten an und versuchen Sie es erneut.",
       "workbuddyLoginRequired": "WorkBuddy ACP konnte keine gespeicherte Anmeldung verwenden. Wählen Sie unter Einstellungen → Modelle & Agenten eine ACP-Anmeldemethode und versuchen Sie es erneut.",
       "agentRefused": "Der lokale Agent hat diese Anfrage abgelehnt. Überprüfen Sie seinen Anmeldestatus oder die Modelleinstellungen und versuchen Sie es erneut.",
+      "localConnectionTimeout": "Zeitüberschreitung beim Verbinden mit dem lokalen Agenten. Überprüfen Sie seinen Status sowie Netzwerk- oder Proxy-Einstellungen oder wechseln Sie zum integrierten Assistenten und versuchen Sie es erneut.",
+      "localConnectionFailed": "Verbindung zum lokalen Agenten fehlgeschlagen. Überprüfen Sie seinen Status unter Einstellungen → Modelle & Agenten oder wechseln Sie zum integrierten Assistenten und versuchen Sie es erneut.",
       "unavailable": "Melden Sie sich mit einem persönlichen Konto an, um Nachrichten zu senden. Im Demo-Modus und ohne Anmeldung kann der integrierte Assistent nicht genutzt werden.",
       "proposalConfirm": "In Notiz übernehmen",
       "proposalReject": "Nicht übernehmen",
@@ -4595,5 +4606,14 @@ export const de = {
       "diagramReadOnly": "Schreibgeschütztes Diagramm",
       "diagramReadOnlyHint": "Die visuelle Diagrammbearbeitung ist derzeit im Web und auf dem Desktop verfügbar."
     }
+  },
+  "legal": {
+    "title": "Open-Source-Lizenz & Rechtlicher Hinweis",
+    "summary": "Diese Software steht unter der GNU Affero General Public License v3.0 (AGPL-3.0) und wird OHNE JEGLICHE GEWÄHRLEISTUNG bereitgestellt. Sie dürfen sie gemäß den Bedingungen der AGPL-3.0 nutzen, ändern und weiterverbreiten.",
+    "networkSourceOffer": "Gemäß Abschnitt 13 der AGPL-3.0 muss jeder Betreiber einer geänderten Version über ein Netzwerk allen Nutzern den vollständigen zugehörigen Quellcode kostenlos zur Verfügung stellen.",
+    "viewLicense": "AGPL-3.0-Lizenz ansehen",
+    "sourceCode": "Quellcode",
+    "trademarkPolicy": "Markenrichtlinie",
+    "noWarrantyShort": "AGPL-3.0 · Keine Gewährleistung"
   }
 } as const;

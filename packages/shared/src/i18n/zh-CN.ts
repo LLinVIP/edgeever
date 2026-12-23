@@ -1393,9 +1393,18 @@ export const zhCN = {
     sourcePlaceholder: "https://github.com/owner/edgeever-plugin",
     install: "安装",
     restoreFailed: "部分插件或主题未能恢复，请查看错误原因后重试。",
+    platform: {
+      desktopOnly: "仅桌面版可用",
+      unsupported: "不支持当前平台",
+    },
     installing: "安装中…",
     empty: "这个工作区还没有安装插件或主题。",
-    syncDescription: "安装清单会随这个工作区在 Web 和桌面端之间同步。设置和密钥仍只保存在当前设备。",
+    syncDescription: "已安装插件清单支持跨设备同步。插件的 AI 能力跟随当前 Agent 运行模式（内置 Agent 或本机 Agent）。",
+    aiMode: {
+      builtin: "插件 AI 跟随当前运行模式：内置 Agent",
+      local: "插件 AI 跟随当前运行模式：本机 Agent (ACP) · {{agent}}",
+      configure: "切换",
+    },
     permissions: {
       publicNetwork: "读取任意公开网站内容",
     },
@@ -2074,6 +2083,8 @@ export const zhCN = {
       localLoginRequired: "本地 Agent 需要登录。请在“设置 → 模型与代理”中完成登录后重试。",
       workbuddyLoginRequired: "WorkBuddy ACP 未能使用已有登录。请在“设置 → 模型与代理”中选择 ACP 登录方式，完成后重试。",
       agentRefused: "本地 Agent 拒绝了这次请求。请检查代理的登录状态或模型配置后重试。",
+      localConnectionTimeout: "连接本地 Agent 超时。请检查本地 Agent 状态及网络或代理设置，或切回内置助手后重试。",
+      localConnectionFailed: "无法连接本地 Agent。请在“设置 → 模型与代理”中检查其状态，或切回内置助手后重试。",
       unavailable: "需要登录个人账户后才能发送。演示模式或未登录时不能使用内置助手。",
       proposalConfirm: "应用到笔记",
       proposalReject: "不采用",
@@ -4403,5 +4414,14 @@ export const zhCN = {
       diagramReadOnly: "图表暂为只读",
       diagramReadOnlyHint: "可视化图表目前请在 Web 或桌面端编辑。",
     },
+  },
+  legal: {
+    title: "开源许可与法律声明",
+    summary: "本软件依据 GNU Affero General Public License v3.0（AGPL-3.0）发布，按原样提供，不附带任何担保；你可以依据该许可协议的条件使用、修改并再分发本软件。",
+    networkSourceOffer: "通过网络对外提供修改版服务时，运营者须依据 AGPL-3.0 第 13 条向所有用户免费提供对应的完整源代码。",
+    viewLicense: "查看 AGPL-3.0 协议",
+    sourceCode: "获取源代码",
+    trademarkPolicy: "商标与品牌规范",
+    noWarrantyShort: "AGPL-3.0 开源 · 无担保",
   },
 } as const;

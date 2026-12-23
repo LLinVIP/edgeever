@@ -1368,9 +1368,18 @@ export const enUS = {
     sourcePlaceholder: "https://github.com/owner/edgeever-plugin",
     install: "Install",
     restoreFailed: "Some plugins or themes could not be restored. Check the errors below and retry.",
+    platform: {
+      desktopOnly: "Desktop only",
+      unsupported: "Not available on this platform",
+    },
     installing: "Installing…",
     empty: "This workspace has no plugins or themes installed yet.",
-    syncDescription: "The install list follows this workspace on Web and desktop. Settings and secrets stay on this device.",
+    syncDescription: "Installed plugins sync across devices. Plugin AI features follow your current Agent mode (Built-in or Local Agent).",
+    aiMode: {
+      builtin: "Plugin AI uses your current Agent mode: Built-in Agent.",
+      local: "Plugin AI uses your current Agent mode: Local Agent (ACP) · {{agent}}.",
+      configure: "Change",
+    },
     permissions: {
       publicNetwork: "Read content from any public website",
     },
@@ -2049,6 +2058,8 @@ export const enUS = {
       localLoginRequired: "This local agent needs sign-in. Sign in under Settings → Models & Agents, then try again.",
       workbuddyLoginRequired: "WorkBuddy ACP could not use a saved sign-in. Choose an ACP sign-in method under Settings → Models & Agents, then try again.",
       agentRefused: "The local agent refused this request. Check its sign-in status or model settings, then try again.",
+      localConnectionTimeout: "Timed out connecting to the local agent. Check its status, network or proxy, or switch to the built-in assistant and try again.",
+      localConnectionFailed: "Could not connect to the local agent. Check its status under Settings → Models & Agents, or switch to the built-in assistant and try again.",
       unavailable: "Sign in to a personal account to send. Demo mode and signed-out sessions cannot use the built-in assistant.",
       proposalConfirm: "Apply to note",
       proposalReject: "Don't apply",
@@ -4380,5 +4391,14 @@ export const enUS = {
       diagramReadOnly: "View-only diagram",
       diagramReadOnlyHint: "Visual diagram editing is currently available on Web and desktop.",
     },
+  },
+  legal: {
+    title: "Open-source license & legal notice",
+    summary: "Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0) with ABSOLUTELY NO WARRANTY. You may use, modify, and redistribute this software under the terms of the AGPL-3.0.",
+    networkSourceOffer: "Under AGPL-3.0 Section 13, anyone operating a modified version over a network must offer its complete corresponding source code to users at no charge.",
+    viewLicense: "View AGPL-3.0 License",
+    sourceCode: "Source Code",
+    trademarkPolicy: "Trademark Policy",
+    noWarrantyShort: "AGPL-3.0 · No Warranty",
   },
 } as const;
