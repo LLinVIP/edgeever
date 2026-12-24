@@ -70,7 +70,8 @@
     "./community-plugin-submission-metadata": "./src/community-plugin-submission-metadata.ts",
     "./connectors": "./src/connectors.ts",
     "./legal-notice": "./src/legal-notice.ts",
-    "./search-segmentation": "./src/search-segmentation.ts"
+    "./search-segmentation": "./src/search-segmentation.ts",
+    "./telemetry": "./src/telemetry.ts"
   },
   "types": "./src/index.ts",
   "dependencies": {
@@ -78,6 +79,7 @@
     "@joplin/turndown-plugin-gfm": "1.0.68",
     "@mixmark-io/domino": "2.2.0",
     "@tiptap/core": "3.31.4",
+    "@tiptap/extension-code-block": "3.31.4",
     "@tiptap/extension-details": "3.31.4",
     "@tiptap/extension-image": "3.31.4",
     "@tiptap/extension-link": "3.31.4",

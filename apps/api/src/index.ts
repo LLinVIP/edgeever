@@ -1,5 +1,6 @@
 import { migratePlaintextApiTokensBatch } from "./api-token-encryption";
 import { backfillMemoTitleFeed } from "./memo-title-backfill";
+import { getHealthTelemetryDescriptor } from "./instance-telemetry";
 import { D1_MIGRATION_DAILY_ALLOWANCE, runOnlineTableMigration } from "./table-storage-migration";
 import { readSharedMemoMarkdown } from "./table-memo-storage";
 import { servePublicDemoRequest } from "./public-demo-page";
@@ -84,6 +85,7 @@ import { registerTagRoutes } from "./tag-routes";
 import { registerTemplateRoutes } from "./template-routes";
 import { registerAuthRoutes } from "./auth-routes";
 import { registerApiTokenRoutes } from "./api-token-routes";
+import { registerMcpOAuthRoutes } from "./mcp-oauth-routes";
 import { registerObjectStorageRoutes } from "./object-storage-routes";
 import { registerAiRoutes } from "./ai-routes";
 import { registerPluginCapabilityRoutes } from "./plugin-capability-routes";
@@ -176,6 +178,10 @@ const applyApiCors = (allowHeaders: string[], allowMethods: string[], exposeHead
     credentials: true,
   });
   return async (c: AppContext, next: () => Promise<void>) => {
+    if (c.req.path === "/api/v1/oauth/token" || c.req.path === "/api/v1/oauth/revoke") {
+      await next();
+      return;
+    }
     if (c.req.method === "OPTIONS") {
       return preflight(c, next);
     }
@@ -281,6 +287,7 @@ app.get("/api/health", async (c) => {
 
   const runtime = c.env.EDGE_EVER_RUNTIME ?? "cloudflare-workers";
   const { migration, supportsV4 } = await getAppliedMigration(c.env);
+  const telemetryDescriptor = await getHealthTelemetryDescriptor(c.env);
 
   return c.json({
     ok: true,
@@ -289,6 +296,11 @@ app.get("/api/health", async (c) => {
     tableViewLayouts: [...TABLE_VIEW_SUPPORTED_LAYOUTS],
     tableCapabilities: [...TABLE_SUPPORTED_CAPABILITIES],
     runtime,
+    deploymentRuntime: telemetryDescriptor.deploymentRuntime,
+    serverVersion: telemetryDescriptor.serverVersion,
+    ...(telemetryDescriptor.telemetryInstanceId
+      ? { telemetryInstanceId: telemetryDescriptor.telemetryInstanceId }
+      : {}),
     ...(runtime === "self-hosted-bun"
       ? {
           containerImageSource: resolveContainerImageSource(c.env.EDGE_EVER_CONTAINER_IMAGE),
@@ -365,7 +377,11 @@ app.use("/api/v1/*", async (c, next) => {
 });
 
 app.use("/api/v1/*", async (c, next) => {
-  if (c.req.path.startsWith("/api/v1/auth/")) {
+  if (
+    c.req.path.startsWith("/api/v1/auth/")
+    || c.req.path === "/api/v1/oauth/token"
+    || c.req.path === "/api/v1/oauth/revoke"
+  ) {
     await next();
     return;
   }
@@ -428,6 +444,9 @@ registerAiPromptRoutes(app, {
 });
 
 registerApiTokenRoutes(app, {
+  sha256: (...args) => sha256(...args),
+});
+registerMcpOAuthRoutes(app, {
   sha256: (...args) => sha256(...args),
 });
 registerNotebookRoutes(app, async (env) => {
