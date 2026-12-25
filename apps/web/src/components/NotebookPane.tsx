@@ -36,7 +36,7 @@ import { NotebookTreeItem } from "./NotebookTreeItem";
 import { api, getConfiguredDesktopApiBaseUrl } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { useShowDescendantNotesPreference } from "@/lib/descendant-notes-preference";
-import type { Notebook, AuthUser, NoteCreateKind } from "@edgeever/shared";
+import type { Notebook, AuthUser, CloudInstanceInfo, NoteCreateKind } from "@edgeever/shared";
 import type { NotebookDropPosition, NotebookSortMode } from "@/lib/app-helpers";
 import type { SyncQueueSummary } from "@/lib/sync-queue";
 import {
@@ -53,6 +53,8 @@ import {
 } from "@/lib/app-helpers";
 import type { EdgeEverPluginHost } from "@/lib/plugins/plugin-host";
 import { ClientDownloadLinks } from "./ClientDownloadLinks";
+import { resolveSafeAvatarUrl } from "@/lib/avatar";
+import { getCloudTierBadgeClassName, resolveCloudTierKind } from "@/lib/cloud-tier";
 import { DesktopUpdateNotice } from "./DesktopUpdateNotice";
 import { useDeployedUpdateNotice } from "@/hooks/useDeployedUpdateNotice";
 import { PluginToolbarMenu } from "./plugins/PluginToolbarMenu";
@@ -108,6 +110,7 @@ export const NotebookPane = ({
   onSyncQueuedChanges,
   onDiscardConflicts,
   demoMode = false,
+  cloud = null,
   onResetDemo,
   isResettingDemo = false,
   collapsed = false,
@@ -156,6 +159,7 @@ export const NotebookPane = ({
   onLogout: () => void;
   isLoggingOut: boolean;
   demoMode?: boolean;
+  cloud?: CloudInstanceInfo | null;
   onResetDemo?: () => void;
   isResettingDemo?: boolean;
   collapsed?: boolean;
@@ -168,6 +172,35 @@ export const NotebookPane = ({
   const { unseen: deployedUpdateUnseen } = useDeployedUpdateNotice();
   // Temporarily keep template actions out of the primary workspace navigation.
   const showTemplateEntry = true;
+  const profileAvatarUrl = resolveSafeAvatarUrl(user?.avatarUrl);
+  const [profileAvatarFailed, setProfileAvatarFailed] = useState(false);
+
+  useEffect(() => {
+    setProfileAvatarFailed(false);
+  }, [profileAvatarUrl]);
+
+  const profileIcon = profileAvatarUrl && !profileAvatarFailed ? (
+    <img
+      src={profileAvatarUrl}
+      alt={user?.displayName || user?.username || t("notebookPane.profile")}
+      referrerPolicy="no-referrer"
+      data-profile-avatar="true"
+      className="h-[18px] w-[18px] max-w-none shrink-0 rounded-full object-cover ring-1 ring-slate-900/10 dark:ring-white/15"
+      onError={() => setProfileAvatarFailed(true)}
+    />
+  ) : (
+    <CircleUserRound className="h-4 w-4" />
+  );
+  const cloudTier = resolveCloudTierKind(cloud);
+  const cloudBadgeLabel = cloudTier === "trial"
+    ? t("accountInfo.cloudTierBadge.trial")
+    : cloudTier === "free"
+      ? t("accountInfo.cloudTierBadge.free")
+      : cloudTier === "ultra"
+        ? t("accountInfo.cloudPlans.ultra")
+        : cloudTier === "pro"
+          ? t("accountInfo.cloudPlans.pro")
+          : "Cloud";
   const notebookScrollRef = useRef<HTMLDivElement | null>(null);
   const notebookDragScrollFrameRef = useRef<number | null>(null);
   const [expandSiblingsRequest, setExpandSiblingsRequest] = useState<{ parentId: string | null; token: number } | null>(null);
@@ -615,7 +648,7 @@ export const NotebookPane = ({
               {renderShortcuts(true)}
               <div className="mt-auto flex flex-col items-center gap-1 border-t border-slate-200/80 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2">
                 <SidebarRailButton
-                  icon={<CircleUserRound className="h-4 w-4" />}
+                  icon={profileIcon}
                   label={t("notebookPane.profile")}
                   notice={deployedUpdateUnseen}
                   onClick={onOpenSettings}
@@ -667,10 +700,23 @@ export const NotebookPane = ({
               aria-label={t("notebookPane.profile")}
             >
               <span className="relative flex h-4 w-4 shrink-0 items-center justify-center">
-                <CircleUserRound className="h-4 w-4" />
+                {profileIcon}
                 {deployedUpdateUnseen ? <span className="absolute -right-1 -top-1 h-1.5 w-1.5 rounded-full bg-emerald-500 ring-2 ring-[var(--workspace-sidebar)]" /> : null}
               </span>
               <span className="min-w-0 flex-1 truncate">{t("notebookPane.profile")}</span>
+              {cloud && cloudTier ? (
+                <span
+                  data-cloud-badge="true"
+                  data-cloud-tier={cloudTier}
+                  title={cloudTier === "cloud" ? cloud.name : `${cloud.name} · ${cloudBadgeLabel}`}
+                  className={cn(
+                    "inline-flex shrink-0 items-center rounded-full px-1.5 py-0.5 text-[10px] font-medium leading-none",
+                    getCloudTierBadgeClassName(cloudTier),
+                  )}
+                >
+                  {cloudBadgeLabel}
+                </span>
+              ) : null}
             </button>
             <DesktopUpdateNotice />
             {onToggleCollapsed ? (

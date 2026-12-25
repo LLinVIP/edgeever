@@ -2415,7 +2415,20 @@ export const fr = {
     }
   },
   accountInfo: {
-    title: "Compte actuel"
+    title: "Compte actuel",
+    cloudService: "Service géré",
+    cloudBilling: "Forfait et facturation",
+    cloudUpgrade: "Mettre à niveau",
+    cloudTrial: "Essai",
+    cloudTierBadge: {
+      trial: "Essai",
+      free: "Free",
+    },
+    cloudPlans: {
+      free: "Free",
+      pro: "Pro",
+      ultra: "Ultra",
+    },
   },
   systemInfo: {
     title: "Informations système",
@@ -2457,6 +2470,7 @@ export const fr = {
       web: "Web"
     },
     deploymentPlatform: "Plateforme de déploiement",
+    serviceEdition: "Type de service",
     deploymentPlatforms: {
       cloudflare: "Cloudflare",
       docker: "Docker",
@@ -2518,6 +2532,7 @@ export const fr = {
     copyFailed: "Échec de la copie. Vérifiez les autorisations du presse-papiers et réessayez.",
     copyFieldLabel: "Champ",
     copyValueLabel: "Valeur",
+    clientAheadOfCloudInstance: "Ce client est plus récent que l'instance EdgeEver Cloud connectée. Les mises à jour serveur sont déployées automatiquement ; veuillez réessayer sous peu.",
     clientAheadOfInstanceByPlatform: {
       cloudflare: "Ce client est plus récent que l'instance cloud connectée. Vous pouvez attendre la mise à jour automatique quotidienne de l'instance ou exécuter le workflow « Update deployed EdgeEver ».",
       docker: "Ce client est plus récent que l'instance cloud connectée. Vous pouvez attendre la mise à jour automatique quotidienne de l'instance ou exécuter ./update.sh dans le dossier d'installation (par défaut ~/edgeever).",
@@ -3355,6 +3370,9 @@ export const fr = {
       imageEmbedFailed: "Image exportée, mais aucune des {{total}} images de la note n'a pu être incluse."
     },
     imageShare: {
+      scope: "Contenu à exporter",
+      selectionOnly: "Sélection seule",
+      wholeNote: "Note entière",
       title: "Partager sous forme d'image",
       description: "Générez une superbe carte de partage avec des thèmes, une typographie et une mise en page personnalisables.",
       previewAlt: "Aperçu du partage d'image de la note",
@@ -3816,6 +3834,7 @@ export const fr = {
     deleteCodeBlock: "Supprimer le bloc de code",
     deleteCodeBlockConfirmTitle: "Supprimer le bloc de code ?",
     deleteCodeBlockConfirmDescription: "Seul le bloc de code sélectionné sera supprimé. Les blocs adjacents et le reste du contenu de la note seront conservés.",
+    insertBlankLineBetweenCodeBlocks: "Insérer une ligne vide entre les blocs de code",
     codeCopied: "Copié",
     codeCopyFailed: "Échec de la copie",
     codeLanguage: "Langage du code",
@@ -4182,6 +4201,8 @@ export const fr = {
     errorInvalidCode: "Le code est incorrect ou a déjà été utilisé. Attendez le code suivant et réessayez.",
     errorInvalidRecoveryCode: "Le code de récupération est incorrect ou a déjà été utilisé.",
     errorSetupExpired: "Cette configuration a expiré. Veuillez recommencer.",
+    setupExpiredBadge: "Expiré",
+    restartSetup: "Recommencer",
     errorRateLimited: "Trop de tentatives. Veuillez réessayer plus tard.",
     errorUnavailable: "Le serveur ne peut pas lire le secret de votre authentificateur. Utilisez plutôt un code de récupération.",
     errorFailed: "Une erreur est survenue. Veuillez réessayer.",
