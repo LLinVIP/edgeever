@@ -1216,7 +1216,7 @@ export const de = {
       "description": "Verwenden Sie PicGo auf diesem Computer oder ein entferntes PicList, z. B. auf einem NAS. Die Adresse muss auf /upload enden; Adressen hinter einem Reverse-Proxy wie https://nas.example.com/piclist/upload funktionieren ebenfalls.",
       "serverKey": "Serverschlüssel",
       "serverKeyDescription": "Geben Sie diesen ein, falls PicList einen Schlüssel erfordert. Leer lassen, wenn kein Schlüssel benötigt wird. Der Schlüssel wird bei jeder Anfrage gesendet; verwenden Sie für entfernte Server daher HTTPS.",
-      "externalImages": "Bilder werden auf dem externen Bild-Host gespeichert und sind nicht in EdgeEver-Backups enthalten.",
+      "externalImages": "Bilder werden direkt von diesem Client als öffentliche Links auf den externen Bild-Host hochgeladen; Anhänge und EdgeEver-Backups sind nicht enthalten.",
       "test": "Verbindung testen",
       "testing": "Wird getestet…",
       "connected": "Mit PicGo verbunden. Sie können diese Einstellung jetzt speichern.",
@@ -1790,7 +1790,11 @@ export const de = {
     "failed": "Der Objektspeichervorgang ist fehlgeschlagen.",
     "authenticationRequired": "Legen Sie vor dem Speichern von Drittanbieter-Zugangsdaten EDGE_EVER_AUTH_PASSWORD in der Bereitstellungsumgebung fest. Docker speichert dieses Geheimnis auf dem Daten-Volume, damit spätere Upgrades es nicht verlieren.",
     "switchHint": "Das Umschalten betrifft nur neue Uploads. Vorhandene Anhänge verbleiben im ursprünglichen Speicher und werden nicht automatisch migriert.",
-    "demoDisabled": "Objektspeicher kann auf der Demo-Instanz nicht geändert werden."
+    "demoDisabled": "Objektspeicher kann auf der Demo-Instanz nicht geändert werden.",
+    "externalDisabled": "Drittanbieter-OSS-Objektspeicher ist auf dieser Instanz deaktiviert.",
+    "externalPlanRestricted": "Drittanbieter-OSS-Objektspeicher ist im Ultra-Tarif verfügbar. Dieser Arbeitsbereich nutzt den integrierten Cloud-Speicher.",
+    "externalUpgradeCta": "Auf Ultra upgraden",
+    "externalPlanBadge": "Ultra"
   },
   "aiModel": {
     "title": "KI-Modelldienste",
@@ -2420,6 +2424,8 @@ export const de = {
     "cloudBilling": "Tarif & Abrechnung",
     "cloudUpgrade": "Tarif upgraden",
     "cloudTrial": "Testphase",
+    "cloudTrialDaysLeft": "Test: noch {{days}} T.",
+    "cloudTrialBuy": "Kaufen",
     "cloudTierBadge": {
       "trial": "Test",
       "free": "Free"
@@ -2749,7 +2755,7 @@ export const de = {
     "webdavPath": "Entfernter Sicherungsordner",
     "webdavUsername": "Benutzername",
     "webdavPassword": "Passwort",
-    "webdavSecurityNote": "Wenn die automatische Sicherung aktiviert ist, werden die WebDAV-Zugangsdaten in diesem Browser gespeichert; das Passwort wird niemals an den EdgeEver-Server gesendet. Automatische Prüfungen laufen, während die EdgeEver-Seite oder PWA geöffnet ist; Browser können die Ausführung bei vollständig geschlossener App nicht garantieren. Ihr WebDAV-Dienst muss CORS von dieser Domain erlauben.",
+    "webdavSecurityNote": "Wenn die automatische Sicherung aktiviert ist, werden die WebDAV-Zugangsdaten in diesem Browser gespeichert; das Passwort wird niemals an den EdgeEver-Server gesendet. Automatische Prüfungen laufen, während die EdgeEver-Seite geöffnet ist; Browser können die Ausführung bei vollständig geschlossenem Tab nicht garantieren. Ihr WebDAV-Dienst muss CORS von dieser Domain erlauben.",
     "webdavManualSecurityNote": "URL und Benutzername werden in diesem Browser gespeichert; das Passwort wird nur für den aktuellen manuellen Vorgang verwendet und niemals an den EdgeEver-Server gesendet. Ihr WebDAV-Dienst muss CORS von dieser Domain erlauben.",
     "webdavEnableAuto": "Automatische Sicherung aktivieren",
     "webdavInterval": "Sicherungshäufigkeit",
@@ -2974,7 +2980,7 @@ export const de = {
     "reset": "Zurücksetzen",
     "fetchingLatest": "Neueste Notizen werden abgerufen",
     "fetchEmptyTitle": "Noch keine Notizen abgerufen",
-    "fetchEmptyDescription": "Netzwerk oder PWA-Hintergrundwiederherstellung hat die Synchronisierung möglicherweise kurz unterbrochen. Dies wird nicht als leeres Notizbuch behandelt.",
+    "fetchEmptyDescription": "Ein Netzwerkproblem oder das Fortsetzen aus dem Hintergrund hat die Synchronisierung möglicherweise kurz unterbrochen. Dies wird nicht als leeres Notizbuch behandelt.",
     "retry": "Erneut versuchen",
     "trashEmptyTitle": "Papierkorb ist leer",
     "emptyTitle": "Noch keine Notizen",
@@ -3058,6 +3064,7 @@ export const de = {
     "emptyDescription": "Zu Notizen hinzugefügte Bilder und Anhänge werden hier angezeigt",
     "previewImage": "Bildvorschau",
     "previewPdf": "PDF-Vorschau: {{filename}}",
+    "editText": "Textdatei {{filename}} bearbeiten",
     "pdfThumbnail": "PDF-Erstseitenvorschau: {{filename}}",
     "downloadOpen": "Herunterladen/Öffnen",
     "deletedMemo": "Gelöschte Notiz",
@@ -3077,7 +3084,25 @@ export const de = {
     "batchDeleteTitle": "{{count}} Anhänge löschen",
     "batchDeleteDescription": "Die {{count}} ausgewählten Anhänge werden dauerhaft aus dem Speicher gelöscht. Zugehörige Links in Notizen können nicht mehr geöffnet werden. Dies kann nicht rückgängig gemacht werden.",
     "batchDeletePartial": "{{deleted}} Anhänge gelöscht, aber {{failed}} fehlgeschlagen. Fehlgeschlagene Elemente bleiben für einen erneuten Versuch ausgewählt.",
-    "batchDeleteFailed": "{{failed}} ausgewählte Anhänge konnten nicht gelöscht werden. Bitte versuchen Sie es erneut."
+    "batchDeleteFailed": "{{failed}} ausgewählte Anhänge konnten nicht gelöscht werden. Bitte versuchen Sie es erneut.",
+    "editor": {
+      "loading": "Text wird geladen...",
+      "loadFailed": "Diese Textdatei konnte nicht geladen werden.",
+      "saveFailed": "Diese Textdatei konnte nicht gespeichert werden.",
+      "tooLarge": "Textdateien über 20 MiB können nicht bearbeitet werden.",
+      "binary": "Diese Datei ist binär oder kein gültiger UTF-8-Text.",
+      "invalidValue": "Der Text kann nicht als UTF-8 gespeichert werden.",
+      "encoding": "UTF-8",
+      "saved": "Gespeichert",
+      "unsaved": "Ungespeicherte Änderungen",
+      "limit": "Bearbeitungslimit für Text: {{size}}",
+      "languageUnknown": "Text",
+      "textareaLabel": "Textinhalt von {{filename}}",
+      "closeTitle": "Ungespeicherte Änderungen verwerfen?",
+      "closeDescription": "Ihre Änderungen gehen verloren.",
+      "discardAndClose": "Verwerfen und schließen",
+      "retry": "Erneut versuchen"
+    }
   },
   "tagsDialog": {
     "title": "Tags",
@@ -3548,6 +3573,7 @@ export const de = {
     "publishImageUploadFailed": "Das Bild konnte nicht geladen oder hochgeladen werden. Prüfe das Bild und den Bilderdienst und kopiere erneut.",
     "publishImageRenderFailed": "Das Diagramm konnte nicht gerendert werden. Prüfe den Mermaid-Code und kopiere erneut.",
     "publishImageDemoDisabled": "Das integrierte öffentliche Bilder-Hosting ist in der Demo-Umgebung deaktiviert.",
+    "publishImageSharingDisabled": "Öffentliches Teilen ist auf dieser Instanz deaktiviert, sodass das integrierte öffentliche Bilder-Hosting nicht verfügbar ist. Konfiguriere einen externen Bild-Host oder führe ein Plan-Upgrade durch.",
     "outline": "Gliederung",
     "showOutline": "Gliederung anzeigen",
     "hideOutline": "Gliederung ausblenden",
@@ -4475,14 +4501,7 @@ export const de = {
     "sidebarWebStoreBadge": "Web Store",
     "sidebarAddonsBadge": "Add-ons",
     "sidebarClipper": "Web Clipper",
-    "sidebarClipperTitle": "EdgeEver Web Clipper installieren",
-    "iosPrompt": {
-      "title": "EdgeEver zum Home-Bildschirm hinzufügen",
-      "subtitle": "Genießen Sie ein ablenkungsfreies Vollbildfenster mit der Flüssigkeit einer nativen App.",
-      "step1": "Tippen Sie unten im Safari-Browser auf die Teilen-Schaltfläche",
-      "step2": "Suchen und wählen Sie im Menü „Zum Home-Bildschirm“",
-      "dismiss": "Verstanden"
-    }
+    "sidebarClipperTitle": "EdgeEver Web Clipper installieren"
   },
   "demo": {
     "resetTitle": "Demo-Umgebung zurücksetzen",

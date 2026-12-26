@@ -367,6 +367,7 @@ const AuthenticatedWorkspace = ({
           key={JSON.stringify([getConfiguredDesktopApiBaseUrl(), session.user?.id])}
           authRequired={session.authRequired}
           demoMode={session.demoMode}
+          allowExternalObjectStorage={session.allowExternalObjectStorage ?? true}
           cloud={session.cloud ?? null}
           isLoggingOut={logoutMutation.isPending}
           user={session.user}
@@ -401,6 +402,9 @@ export const App = () => {
       <Routes>
         <Route path="/share/notebook/:token/:memoId?" element={<Suspense fallback={<AuthLoadingScreen />}><PublicNotebookSharePage /></Suspense>} />
         <Route path="/s/:slug/:memoId?" element={<Suspense fallback={<AuthLoadingScreen />}><PublicNotebookSharePage /></Suspense>} />
+          <Route path="/share/note/:token/raw" element={<Suspense fallback={<AuthLoadingScreen />}><PublicSharePage rawContent /></Suspense>} />
+          <Route path="/share/note/:token" element={<Suspense fallback={<AuthLoadingScreen />}><PublicSharePage /></Suspense>} />
+          <Route path="/share/:token/raw" element={<Suspense fallback={<AuthLoadingScreen />}><PublicSharePage rawContent /></Suspense>} />
         <Route path="/share/:token" element={<Suspense fallback={<AuthLoadingScreen />}><PublicSharePage /></Suspense>} />
         <Route path="/form/:token" element={<Suspense fallback={<AuthLoadingScreen />}><PublicTableFormPage /></Suspense>} />
         <Route path={EVERNOTE_MIGRATION_PATH} element={<EvernoteMigrationRoute />} />
