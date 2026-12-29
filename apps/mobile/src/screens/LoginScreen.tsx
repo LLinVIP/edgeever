@@ -9,7 +9,6 @@ import {
 } from "react-native";
 import { getMfaChallenge } from "@edgeever/client/mobile";
 import { PUBLIC_DEMO_INSTANCE_URL, type MfaChallenge } from "@edgeever/shared/mobile-native";
-import * as WebBrowser from "expo-web-browser";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Defs, G, LinearGradient, Path, Rect, Stop } from "react-native-svg";
 import { ActivityIndicator, ChevronLeft, GitHub, Server } from "../components/icons";
@@ -24,8 +23,10 @@ import {
 import { formatMobileLoginError } from "../lib/login-error";
 import {
   MOBILE_CLOUD_ORIGIN,
+  resolveMobileOAuthRedirectUri,
   type MobileCloudOAuthProvider,
 } from "../lib/mobile-cloud-oauth";
+import { openMobileCloudAuthSessionAsync } from "../lib/mobile-oauth-browser";
 import { formatMobileCopy, useMobileLocale } from "../lib/mobile-locale";
 import { classifyMfaLoginError, isCompleteTotpCode, isPlausibleRecoveryCode } from "../lib/mobile-totp";
 import { resolveMobileThemeStyles, useMobileTheme, type MobileResolvedTheme } from "../lib/mobile-theme";
@@ -127,8 +128,9 @@ export const LoginScreen = () => {
     await signInWithCloudOAuth({
       provider,
       locale: resolvedLocale,
+      redirectUri: resolveMobileOAuthRedirectUri(Platform.OS),
       openAuthSessionAsync: (authUrl, redirectUrl) =>
-        WebBrowser.openAuthSessionAsync(authUrl, redirectUrl),
+        openMobileCloudAuthSessionAsync(authUrl, redirectUrl),
       onCompleting: () => {
         void import("./WorkspaceScreen");
       },
@@ -216,8 +218,10 @@ export const LoginScreen = () => {
     }
   };
 
-  const providerIconColor = resolvedTheme === "dark" ? "#eceff3" : "#2a3037";
-  const githubRepoIconColor = resolvedTheme === "dark" ? "#94a3b8" : "#7b8490";
+  const providerIconColor = resolvedTheme === "dark" ? "#f2f2f2" : "#2a3037";
+  const githubRepoIconColor = resolvedTheme === "dark" ? "#949598" : "#7b8490";
+  const inputSelectionColor = resolvedTheme === "dark" ? "#f2f2f2" : "#2a3037";
+  const placeholderColor = resolvedTheme === "dark" ? "#949598" : "#94a3b8";
   const isOAuthView = !mfa && !showSelfHostedForm;
 
   return (
@@ -314,33 +318,15 @@ export const LoginScreen = () => {
               isCompletingOAuth && cloudOAuthProgress ? (
                 <View
                   accessibilityLiveRegion="polite"
-                  style={[
-                    styles.oauthCompletingCard,
-                    resolvedTheme === "dark" ? styles.oauthCompletingCardDark : null,
-                  ]}
+                  style={styles.oauthCompletingCard}
                 >
-                  <View
-                    style={[
-                      styles.oauthCompletingSpinner,
-                      resolvedTheme === "dark" ? styles.oauthCompletingSpinnerDark : null,
-                    ]}
-                  >
+                  <View style={styles.oauthCompletingSpinner}>
                     <ActivityIndicator color={providerIconColor} size="small" />
                   </View>
-                  <Text
-                    style={[
-                      styles.oauthCompletingTitle,
-                      resolvedTheme === "dark" ? styles.oauthCompletingTitleDark : null,
-                    ]}
-                  >
+                  <Text style={styles.oauthCompletingTitle}>
                     正在完成登录…
                   </Text>
-                  <Text
-                    style={[
-                      styles.oauthCompletingDescription,
-                      resolvedTheme === "dark" ? styles.oauthCompletingDescriptionDark : null,
-                    ]}
-                  >
+                  <Text style={styles.oauthCompletingDescription}>
                     {cloudOAuthProgress.provider === "google"
                       ? "已完成 Google 授权，正在连接你的笔记空间"
                       : cloudOAuthProgress.provider === "apple"
@@ -426,6 +412,7 @@ export const LoginScreen = () => {
                 <View style={styles.selfHostedTopBar}>
                   <Pressable
                     accessibilityRole="button"
+                    hitSlop={10}
                     onPress={() => {
                       setError(null);
                       setShowSelfHostedForm(false);
@@ -449,7 +436,8 @@ export const LoginScreen = () => {
                       setBaseUrl(value);
                     }}
                     placeholder={PUBLIC_DEMO_INSTANCE_URL}
-                    placeholderTextColor="#94a3b8"
+                    placeholderTextColor={placeholderColor}
+                    selectionColor={inputSelectionColor}
                     style={styles.input}
                     value={baseUrl}
                   />
@@ -461,6 +449,7 @@ export const LoginScreen = () => {
                     autoCapitalize="none"
                     autoCorrect={false}
                     onChangeText={setUsername}
+                    selectionColor={inputSelectionColor}
                     style={styles.input}
                     value={username}
                   />
@@ -471,8 +460,9 @@ export const LoginScreen = () => {
                   <TextInput
                     onChangeText={setPassword}
                     placeholder="首次登录密码"
-                    placeholderTextColor="#94a3b8"
+                    placeholderTextColor={placeholderColor}
                     secureTextEntry
+                    selectionColor={inputSelectionColor}
                     style={styles.input}
                     value={password}
                   />
@@ -560,17 +550,13 @@ const baseLoginStyles = StyleSheet.create({
   },
   oauthCompletingCard: {
     alignItems: "center",
-    backgroundColor: "#f7f8fa",
+    backgroundColor: "#f3f5f8",
     borderColor: "#e4e7ec",
     borderRadius: 14,
     borderWidth: 1,
     gap: 10,
     paddingHorizontal: 20,
     paddingVertical: 28,
-  },
-  oauthCompletingCardDark: {
-    backgroundColor: "#161d29",
-    borderColor: "#263142",
   },
   oauthCompletingSpinner: {
     alignItems: "center",
@@ -583,18 +569,11 @@ const baseLoginStyles = StyleSheet.create({
     marginBottom: 2,
     width: 40,
   },
-  oauthCompletingSpinnerDark: {
-    backgroundColor: "#0f172a",
-    borderColor: "#334155",
-  },
   oauthCompletingTitle: {
     color: "#2a3037",
     fontSize: 15,
     fontWeight: "700",
     includeFontPadding: false,
-  },
-  oauthCompletingTitleDark: {
-    color: "#eceff3",
   },
   oauthCompletingDescription: {
     color: "#525b66",
@@ -602,9 +581,6 @@ const baseLoginStyles = StyleSheet.create({
     includeFontPadding: false,
     lineHeight: 19,
     textAlign: "center",
-  },
-  oauthCompletingDescriptionDark: {
-    color: "#94a3b8",
   },
   oauthButton: {
     alignItems: "center",
@@ -748,7 +724,7 @@ const baseLoginStyles = StyleSheet.create({
     minHeight: 48,
   },
   buttonDisabled: {
-    backgroundColor: "#94a3b8",
+    opacity: 0.45,
   },
   buttonPressed: {
     backgroundColor: "#363c44",

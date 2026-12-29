@@ -1,5 +1,6 @@
 import type { Dispatch, ReactNode, SetStateAction } from "react";
-import type { QueryClient } from "@tanstack/react-query";
+import { useQuery, type QueryClient } from "@tanstack/react-query";
+import { getWorkspaceSession } from "@/lib/api";
 import { useTranslation } from "react-i18next";
 import {
   markdownToDoc,
@@ -192,7 +193,12 @@ export const WorkspaceEditorSurface = ({
   onEditorMemoNotebookChanged,
 }: WorkspaceEditorSurfaceProps) => {
   const { t, i18n } = useTranslation();
-  const instanceReadOnly = queryClient.getQueryData<{ readOnly?: boolean }>(["auth", "session"])?.readOnly === true;
+  const authSessionQuery = useQuery<{ readOnly?: boolean }>({
+    queryKey: ["auth", "session"],
+    queryFn: getWorkspaceSession,
+    enabled: false,
+  });
+  const instanceReadOnly = (authSessionQuery.data ?? queryClient.getQueryData<{ readOnly?: boolean }>(["auth", "session"]))?.readOnly === true;
   const isReadOnlyStructuredNote = Boolean(
     selectedMemo && (memoView === "trash" || memoView === "shared" || selectedMemo.isDeleted || instanceReadOnly),
   );
@@ -212,6 +218,7 @@ export const WorkspaceEditorSurface = ({
   const syncSavedMemo = async (
     memo: MemoDetail,
     options?: {
+      optimisticNotebookCounts?: boolean;
       beforeInvalidate?: () => Promise<void>;
       extraInvalidations?: Array<Promise<unknown>>;
     },
@@ -221,6 +228,7 @@ export const WorkspaceEditorSurface = ({
       queryClient,
       memo,
       previousMemo: selectedMemo,
+      optimisticNotebookCounts: options?.optimisticNotebookCounts,
       memoView,
       onNotebookMoved: onEditorMemoNotebookChanged,
     });
@@ -419,6 +427,8 @@ export const WorkspaceEditorSurface = ({
           onBackToList={onBackToListFromRichEditor}
           onSaved={(memo) =>
             syncSavedMemo(memo, {
+              // Desktop sync may have already counted this move while its PATCH was in flight.
+              optimisticNotebookCounts: !window.edgeeverDesktop?.isAvailable,
               beforeInvalidate: async () => {
                 if (memo.rowPage && memo.title !== selectedMemo?.title) await onRunQueuedSync();
               },

@@ -145,6 +145,8 @@ enum CloudOAuthService {
     static func exchangeCode(
         code: String,
         codeVerifier: String,
+        deviceId: String? = nil,
+        userAgent: String = "EdgeEver Mobile (iPhone; iOS)",
         cloudOrigin: String = defaultCloudOrigin,
         session: URLSession = .shared
     ) async throws -> CloudOAuthExchangeResult {
@@ -156,6 +158,7 @@ enum CloudOAuthService {
             let code: String
             let codeVerifier: String
             let redirectUri: String
+            let deviceId: String?
         }
         struct ExchangeResponse: Decodable {
             let ok: Bool?
@@ -168,9 +171,14 @@ enum CloudOAuthService {
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue("application/json", forHTTPHeaderField: "Accept")
-        request.setValue("EdgeEver Mobile", forHTTPHeaderField: "User-Agent")
+        request.setValue(userAgent, forHTTPHeaderField: "User-Agent")
         request.httpBody = try JSONEncoder().encode(
-            ExchangeBody(code: code, codeVerifier: codeVerifier, redirectUri: redirectURI)
+            ExchangeBody(
+                code: code,
+                codeVerifier: codeVerifier,
+                redirectUri: redirectURI,
+                deviceId: deviceId
+            )
         )
 
         let (data, response) = try await session.data(for: request)
@@ -241,7 +249,17 @@ enum CloudOAuthService {
         }
 
         let code = try parseCallbackURL(callbackURL, expectedState: pkce.state).get()
-        return try await exchangeCode(code: code, codeVerifier: pkce.codeVerifier, cloudOrigin: cloudOrigin)
+        let deviceId = try? DeviceId.getOrCreate()
+        let userAgent = UIDevice.current.userInterfaceIdiom == .pad
+            ? "EdgeEver (iPad; iOS)"
+            : "EdgeEver Mobile (iPhone; iOS)"
+        return try await exchangeCode(
+            code: code,
+            codeVerifier: pkce.codeVerifier,
+            deviceId: deviceId,
+            userAgent: userAgent,
+            cloudOrigin: cloudOrigin
+        )
     }
 }
 

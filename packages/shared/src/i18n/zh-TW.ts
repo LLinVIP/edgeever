@@ -1014,6 +1014,9 @@ export const zhTW = {
       stagedResumableTitle: "待續傳大附件",
       stagedResumableProgress: "已上傳 {{uploaded}} / {{total}}（{{percent}}%），重連後繼續上傳",
       stagedPendingUpload: "等待上傳（{{total}}）",
+      cancelStagedUpload: "取消上傳",
+      cancelStagedTitle: "取消並移除這個待上傳附件？",
+      cancelStagedDescription: "本地暫存的附件檔案會被移除；若目前筆記中仍保留該附件佔位參照，將無法正常顯示或上傳。",
       reportPasteField: "報告太長，無法自動填入。請複製下方內容，貼到 GitHub 的「{{field}}」欄位。",
       reportCopyField: "複製 {{field}} 內容",
       operations: {
@@ -2293,6 +2296,16 @@ export const zhTW = {
     cloudTrial: "試用中",
     cloudTrialDaysLeft: "試用剩餘 {{days}} 天",
     cloudTrialBuy: "購買",
+    cloudReadOnly: "唯讀模式",
+    cloudPromo: {
+      campaigns: {
+        new_year_early_bird: "新年早鳥特惠",
+        early_bird: "首發早鳥特惠",
+        seasonal: "限時特惠",
+      },
+      discountBadge: "立省 {{percent}}%",
+      until: "截止 {{date}}",
+    },
     cloudTierBadge: {
       trial: "試用",
       free: "Free",
@@ -2322,6 +2335,11 @@ export const zhTW = {
     identitiesDesktopHint: "已綁定方式可直接解除；新增綁定將在瀏覽器開啟雲端設定頁完成。",
     linkProvider: "+ 綁定 {{provider}}",
     unlinkProvider: "{{provider}} · 解除綁定",
+    linkAction: "綁定",
+    unlinkAction: "解除綁定",
+    providerStatusLinked: "已綁定",
+    providerStatusUnlinked: "未綁定",
+    unlinkLastHint: "至少需保留 1 種已綁定登入方式",
     providerLinked: "已成功綁定 {{provider}}",
     providerUnlinked: "已解除綁定 {{provider}}",
     providerAlreadyLinked: "該第三方帳號已綁定至其他 EdgeEver 帳號。",

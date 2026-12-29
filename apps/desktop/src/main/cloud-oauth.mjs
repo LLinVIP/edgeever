@@ -1,19 +1,42 @@
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
+import { join } from "node:path";
+import { desktopDialogCopy, resolveDesktopLocale } from "./desktop-copy.mjs";
 
 export const DEFAULT_CLOUD_ORIGIN = "https://app.edgeever.app";
 const VALID_PROVIDERS = new Set(["google", "apple", "github"]);
 const DEFAULT_TIMEOUT_MS = 10 * 60 * 1000;
+const DEVICE_ID_RE = /^[a-zA-Z0-9._:-]{16,160}$/;
+
+export const buildDesktopCloudUserAgent = (platform = process.platform) => {
+  if (platform === "darwin") return "EdgeEver Desktop (Macintosh; Mac OS X)";
+  if (platform === "win32") return "EdgeEver Desktop (Windows NT)";
+  if (platform === "linux") return "EdgeEver Desktop (Linux)";
+  return "EdgeEver Desktop";
+};
+
+export const getOrCreateDesktopDeviceId = async (userDataDir) => {
+  const filePath = join(userDataDir, "cloud-device-id");
+  try {
+    const existing = (await readFile(filePath, "utf8")).trim();
+    if (DEVICE_ID_RE.test(existing)) return existing;
+  } catch {}
+  const next = `desktop-${randomBytes(16).toString("hex")}`;
+  try {
+    await mkdir(userDataDir, { recursive: true });
+    await writeFile(filePath, `${next}\n`, { encoding: "utf8", mode: 0o600 });
+  } catch {}
+  return next;
+};
 
 const escapeHtml = (value) =>
   String(value).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
 
-const isZhLocale = (locale) => typeof locale === "string" && locale.toLowerCase().includes("zh");
-
 const renderCallbackHtml = ({ ok, title, detail, locale }) => {
-  const isZh = isZhLocale(locale);
+  const htmlLang = resolveDesktopLocale(locale);
   return `<!doctype html>
-<html lang="${isZh ? "zh-CN" : "en"}">
+<html lang="${escapeHtml(htmlLang)}">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
@@ -85,6 +108,8 @@ export const createDesktopCloudOAuthManager = ({
   focusMainWindow = () => {},
   cloudOrigin = process.env.EDGE_EVER_DESKTOP_CLOUD_ORIGIN || DEFAULT_CLOUD_ORIGIN,
   getLocale = () => "en-US",
+  getDeviceId = null,
+  platform = process.platform,
   timeoutMs = DEFAULT_TIMEOUT_MS,
 } = {}) => {
   const origin = normalizeCloudOrigin(cloudOrigin);
@@ -113,7 +138,7 @@ export const createDesktopCloudOAuthManager = ({
     }
 
     const effectiveLocale = typeof locale === "string" && locale.trim() ? locale.trim() : getLocale();
-    const isZh = isZhLocale(effectiveLocale);
+    const copy = desktopDialogCopy(effectiveLocale);
     const codeVerifier = randomBytes(32).toString("base64url");
     const codeChallenge = createHash("sha256").update(codeVerifier).digest("base64url");
     const state = randomBytes(24).toString("base64url");
@@ -140,10 +165,8 @@ export const createDesktopCloudOAuthManager = ({
             renderCallbackHtml({
               ok: false,
               locale: effectiveLocale,
-              title: isZh ? "登录校验失败" : "Sign-in verification failed",
-              detail: isZh
-                ? "状态参数不匹配，请返回 EdgeEver 桌面端重新发起登录。"
-                : "Invalid sign-in state. Please return to EdgeEver Desktop and try again.",
+              title: copy.cloudOAuthVerifyFailedTitle,
+              detail: copy.cloudOAuthVerifyFailedDetail,
             }),
           );
           return;
@@ -159,12 +182,8 @@ export const createDesktopCloudOAuthManager = ({
             renderCallbackHtml({
               ok: false,
               locale: effectiveLocale,
-              title: cancelled
-                ? isZh ? "已取消登录" : "Sign-in cancelled"
-                : isZh ? "登录未完成" : "Sign-in incomplete",
-              detail: isZh
-                ? "你可以关闭此页面并返回 EdgeEver 桌面端。"
-                : "You can close this tab and return to EdgeEver Desktop.",
+              title: cancelled ? copy.cloudOAuthCancelledTitle : copy.cloudOAuthIncompleteTitle,
+              detail: copy.cloudOAuthReturnDetail,
             }),
           );
           focusMainWindow();
@@ -175,16 +194,24 @@ export const createDesktopCloudOAuthManager = ({
           return;
         }
 
+        const rawDeviceId = typeof getDeviceId === "function"
+          ? await Promise.resolve(getDeviceId()).catch(() => null)
+          : null;
+        const deviceId = typeof rawDeviceId === "string" && DEVICE_ID_RE.test(rawDeviceId.trim())
+          ? rawDeviceId.trim()
+          : null;
+
         const exchangeRes = await fetchImpl(`${origin}/_cloud/auth/native/exchange`, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            "User-Agent": "EdgeEver Desktop",
+            "User-Agent": buildDesktopCloudUserAgent(platform),
           },
           body: JSON.stringify({
             code,
             codeVerifier,
             redirectUri,
+            ...(deviceId ? { deviceId } : {}),
           }),
         });
 
@@ -204,10 +231,8 @@ export const createDesktopCloudOAuthManager = ({
             renderCallbackHtml({
               ok: false,
               locale: effectiveLocale,
-              title: isZh ? "登录失败" : "Sign-in failed",
-              detail: isZh
-                ? "无法完成凭证交换，请返回 EdgeEver 桌面端重试。"
-                : "Could not complete sign-in. Please return to EdgeEver Desktop and try again.",
+              title: copy.cloudOAuthFailedTitle,
+              detail: copy.cloudOAuthFailedDetail,
             }),
           );
           focusMainWindow();
@@ -220,10 +245,8 @@ export const createDesktopCloudOAuthManager = ({
           renderCallbackHtml({
             ok: true,
             locale: effectiveLocale,
-            title: isZh ? "登录成功" : "Signed in",
-            detail: isZh
-              ? "正在返回 EdgeEver 桌面端，你可以关闭此页面。"
-              : "Returning to EdgeEver Desktop. You can close this tab.",
+            title: copy.cloudOAuthSuccessTitle,
+            detail: copy.cloudOAuthSuccessDetail,
           }),
         );
         focusMainWindow();

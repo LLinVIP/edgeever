@@ -1003,6 +1003,9 @@ export const ja = {
       stagedResumableTitle: "再開可能な大容量添付ファイル",
       stagedResumableProgress: "{{uploaded}} / {{total}}（{{percent}}%）送信済み、次回同期で続行します",
       stagedPendingUpload: "アップロード待機中（{{total}}）",
+      cancelStagedUpload: "アップロードをキャンセル",
+      cancelStagedTitle: "待機中の添付ファイルをキャンセルして削除しますか？",
+      cancelStagedDescription: "ローカルに一時保存されたファイルは削除されます。ノート内に残っている仮リンクは表示・アップロードできなくなります。",
       reportPasteField: "レポートが長いため自動入力できません。下のテキストをコピーし、GitHub の「{{field}}」欄に貼り付けてください。",
       reportCopyField: "「{{field}}」の内容をコピー",
       operations: {
@@ -2282,6 +2285,16 @@ export const ja = {
     cloudTrial: "トライアル中",
     cloudTrialDaysLeft: "試用残り{{days}}日",
     cloudTrialBuy: "購入",
+    cloudReadOnly: "読み取り専用",
+    cloudPromo: {
+      campaigns: {
+        new_year_early_bird: "新年アーリーバード",
+        early_bird: "アーリーバード特典",
+        seasonal: "期間限定セール",
+      },
+      discountBadge: "{{percent}}% OFF",
+      until: "{{date}}まで",
+    },
     cloudTierBadge: {
       trial: "試用",
       free: "Free",
@@ -2311,6 +2324,11 @@ export const ja = {
     identitiesDesktopHint: "連携解除はここから行えます。新規連携はブラウザでクラウド設定ページを開いて完了します。",
     linkProvider: "+ {{provider}} を連携",
     unlinkProvider: "{{provider}} · 解除",
+    linkAction: "連携",
+    unlinkAction: "解除",
+    providerStatusLinked: "連携済み",
+    providerStatusUnlinked: "未連携",
+    unlinkLastHint: "連携ログイン方法は1つ以上残す必要があります",
     providerLinked: "{{provider}} を連携しました",
     providerUnlinked: "{{provider}} の連携を解除しました",
     providerAlreadyLinked: "このプロバイダーアカウントは別の EdgeEver アカウントに連携されています。",

@@ -1153,6 +1153,9 @@ export const de = {
       "stagedResumableTitle": "Fortsetzbare Anhangs-Uploads",
       "stagedResumableProgress": "{{uploaded}} / {{total}} ({{percent}}%) hochgeladen, wird beim nächsten Sync fortgesetzt",
       "stagedPendingUpload": "Wartet auf Upload ({{total}})",
+      "cancelStagedUpload": "Upload abbrechen",
+      "cancelStagedTitle": "Diesen ausstehenden Upload abbrechen und entfernen?",
+      "cancelStagedDescription": "Die lokal zwischengespeicherte Anhangsdatei wird gelöscht. Verbleibende Platzhalter-Verweise in einer Notiz können nicht mehr geladen oder hochgeladen werden.",
       "reportPasteField": "Der Bericht ist zu lang zum automatischen Ausfüllen. Kopiere den folgenden Text in das Feld „{{field}}“ auf GitHub.",
       "reportCopyField": "Inhalt für „{{field}}“ kopieren",
       "operations": {
@@ -2442,6 +2445,16 @@ export const de = {
     "cloudTrial": "Testphase",
     "cloudTrialDaysLeft": "Test: noch {{days}} T.",
     "cloudTrialBuy": "Kaufen",
+    "cloudReadOnly": "Schreibgeschützt",
+    "cloudPromo": {
+      "campaigns": {
+        "new_year_early_bird": "Neujahrs-Early-Bird",
+        "early_bird": "Early-Bird-Angebot",
+        "seasonal": "Zeitlich begrenztes Angebot"
+      },
+      "discountBadge": "-{{percent}} %",
+      "until": "Bis {{date}}"
+    },
     "cloudTierBadge": {
       "trial": "Test",
       "free": "Free"
@@ -2471,6 +2484,11 @@ export const de = {
     "identitiesDesktopHint": "Verknüpfungen können hier gelöst werden; neue Verknüpfungen öffnen die Web-Einstellungen im Browser.",
     "linkProvider": "+ {{provider}} verknüpfen",
     "unlinkProvider": "{{provider}} · Trennen",
+    "linkAction": "Verknüpfen",
+    "unlinkAction": "Trennen",
+    "providerStatusLinked": "Verknüpft",
+    "providerStatusUnlinked": "Nicht verknüpft",
+    "unlinkLastHint": "Mindestens eine verknüpfte Anmeldemethode muss aktiv bleiben.",
     "providerLinked": "{{provider}} erfolgreich verknüpft",
     "providerUnlinked": "{{provider}} getrennt",
     "providerAlreadyLinked": "Dieses Anbieterkonto ist bereits mit einem anderen EdgeEver-Konto verknüpft.",

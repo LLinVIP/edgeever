@@ -2,6 +2,45 @@ export type MobileCloudOAuthProvider = "google" | "apple" | "github";
 
 export const MOBILE_CLOUD_ORIGIN = "https://app.edgeever.app";
 export const MOBILE_OAUTH_REDIRECT_URI = "edgeever://auth/callback";
+export const MOBILE_OAUTH_APP_LINK_PATH = "/_cloud/auth/native/app-callback";
+
+export const buildMobileOAuthAppLinkRedirectUri = (cloudOrigin = MOBILE_CLOUD_ORIGIN): string =>
+  `${cloudOrigin.replace(/\/+$/, "")}${MOBILE_OAUTH_APP_LINK_PATH}`;
+
+export const resolveMobileOAuthRedirectUri = (
+  platformOs?: string,
+  cloudOrigin = MOBILE_CLOUD_ORIGIN,
+): string =>
+  platformOs === "android"
+    ? buildMobileOAuthAppLinkRedirectUri(cloudOrigin)
+    : MOBILE_OAUTH_REDIRECT_URI;
+
+export const isMobileOAuthCallbackUrl = (
+  rawUrl: string,
+  cloudOrigin = MOBILE_CLOUD_ORIGIN,
+): boolean => {
+  let parsed: URL;
+  try {
+    parsed = new URL(rawUrl);
+  } catch {
+    return false;
+  }
+  if (parsed.protocol === "edgeever:" && parsed.hostname === "auth" && parsed.pathname === "/callback") {
+    return true;
+  }
+  let expectedHost: string;
+  try {
+    expectedHost = new URL(cloudOrigin).hostname.toLowerCase();
+  } catch {
+    return false;
+  }
+  return (
+    parsed.protocol === "https:" &&
+    !parsed.port &&
+    parsed.hostname.toLowerCase() === expectedHost &&
+    parsed.pathname === MOBILE_OAUTH_APP_LINK_PATH
+  );
+};
 
 const BASE64URL_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
 
@@ -159,12 +198,13 @@ export const buildMobileCloudOAuthUrl = (input: {
   state: string;
   locale?: string;
   cloudOrigin?: string;
+  redirectUri?: string;
 }): string => {
   const origin = (input.cloudOrigin ?? MOBILE_CLOUD_ORIGIN).replace(/\/+$/, "");
   const url = new URL("/_cloud/auth/native/start", origin);
   url.searchParams.set("client", "mobile");
   url.searchParams.set("provider", input.provider);
-  url.searchParams.set("redirect_uri", MOBILE_OAUTH_REDIRECT_URI);
+  url.searchParams.set("redirect_uri", input.redirectUri ?? MOBILE_OAUTH_REDIRECT_URI);
   url.searchParams.set("code_challenge", input.codeChallenge);
   url.searchParams.set("code_challenge_method", "S256");
   url.searchParams.set("state", input.state);
@@ -175,14 +215,15 @@ export const buildMobileCloudOAuthUrl = (input: {
 export const parseMobileOAuthCallbackUrl = (
   rawUrl: string,
   expectedState: string,
+  options?: { cloudOrigin?: string },
 ): { ok: true; code: string } | { ok: false; code: string } => {
+  if (!isMobileOAuthCallbackUrl(rawUrl, options?.cloudOrigin)) {
+    return { ok: false, code: "oauth_failed" };
+  }
   let parsed: URL;
   try {
     parsed = new URL(rawUrl);
   } catch {
-    return { ok: false, code: "oauth_failed" };
-  }
-  if (parsed.protocol !== "edgeever:" || parsed.hostname !== "auth" || parsed.pathname !== "/callback") {
     return { ok: false, code: "oauth_failed" };
   }
   const returnedState = parsed.searchParams.get("state") ?? "";
@@ -200,9 +241,18 @@ export const parseMobileOAuthCallbackUrl = (
   return { ok: true, code };
 };
 
+export const buildMobileCloudUserAgent = (platformOs?: string): string => {
+  if (platformOs === "android") return "EdgeEver Mobile (Android)";
+  if (platformOs === "ios") return "EdgeEver Mobile (iPhone; iOS)";
+  return "EdgeEver Mobile";
+};
+
 export const exchangeMobileCloudOAuthCode = async (input: {
   code: string;
   codeVerifier: string;
+  redirectUri?: string;
+  deviceId?: string;
+  platformOs?: string;
   fetchImpl?: typeof fetch;
   cloudOrigin?: string;
 }): Promise<
@@ -211,17 +261,19 @@ export const exchangeMobileCloudOAuthCode = async (input: {
 > => {
   const origin = (input.cloudOrigin ?? MOBILE_CLOUD_ORIGIN).replace(/\/+$/, "");
   const fetchFn = input.fetchImpl ?? fetch;
+  const deviceId = input.deviceId?.trim();
   try {
     const response = await fetchFn(`${origin}/_cloud/auth/native/exchange`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "User-Agent": "EdgeEver Mobile",
+        "User-Agent": buildMobileCloudUserAgent(input.platformOs),
       },
       body: JSON.stringify({
         code: input.code,
         codeVerifier: input.codeVerifier,
-        redirectUri: MOBILE_OAUTH_REDIRECT_URI,
+        redirectUri: input.redirectUri ?? MOBILE_OAUTH_REDIRECT_URI,
+        ...(deviceId ? { deviceId } : {}),
       }),
     });
     const payload = await response.json().catch(() => null) as {
@@ -254,9 +306,79 @@ export const exchangeMobileCloudOAuthCode = async (input: {
   }
 };
 
+export const runAndroidBrowserAuthSession = async (input: {
+  authUrl: string;
+  cloudOrigin?: string;
+  dismissGraceMs?: number;
+  openBrowserAsync: (url: string) => Promise<{ type: string }>;
+  addUrlListener: (handler: (event: { url: string }) => void) => { remove: () => void };
+  addAppStateListener: (handler: (state: string) => void) => { remove: () => void };
+}): Promise<{ type: string; url?: string }> => {
+  const graceMs = input.dismissGraceMs ?? 450;
+  let settled = false;
+  let browserOpened = false;
+  let dismissTimer: ReturnType<typeof setTimeout> | null = null;
+  let urlSubscription: { remove: () => void } | null = null;
+  let appStateSubscription: { remove: () => void } | null = null;
+
+  return new Promise((resolve, reject) => {
+    const cleanup = () => {
+      if (dismissTimer) {
+        clearTimeout(dismissTimer);
+        dismissTimer = null;
+      }
+      urlSubscription?.remove();
+      urlSubscription = null;
+      appStateSubscription?.remove();
+      appStateSubscription = null;
+    };
+
+    const finish = (result: { type: string; url?: string }) => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      resolve(result);
+    };
+
+    urlSubscription = input.addUrlListener((event) => {
+      if (event?.url && isMobileOAuthCallbackUrl(event.url, input.cloudOrigin)) {
+        finish({ type: "success", url: event.url });
+      }
+    });
+
+    appStateSubscription = input.addAppStateListener((nextState) => {
+      if (nextState !== "active" || !browserOpened || settled) return;
+      if (dismissTimer) clearTimeout(dismissTimer);
+      dismissTimer = setTimeout(() => {
+        finish({ type: "dismiss" });
+      }, graceMs);
+    });
+
+    void input
+      .openBrowserAsync(input.authUrl)
+      .then((openResult) => {
+        if (settled) return;
+        if (openResult.type === "opened") {
+          browserOpened = true;
+          return;
+        }
+        finish({ type: openResult.type || "cancel" });
+      })
+      .catch((error) => {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        reject(error);
+      });
+  });
+};
+
 export const runMobileCloudOAuth = async (input: {
   provider: MobileCloudOAuthProvider;
   locale?: string;
+  redirectUri?: string;
+  deviceId?: string;
+  platformOs?: string;
   openAuthSessionAsync: (url: string, redirectUrl: string) => Promise<{ type: string; url?: string }>;
   onCallbackReceived?: () => void;
   fetchImpl?: typeof fetch;
@@ -265,6 +387,7 @@ export const runMobileCloudOAuth = async (input: {
   | { ok: true; instanceUrl: string; sessionToken: string }
   | { ok: false; code: string }
 > => {
+  const redirectUri = input.redirectUri ?? MOBILE_OAUTH_REDIRECT_URI;
   const { codeVerifier, codeChallenge, state } = createPkceMaterial();
   const authUrl = buildMobileCloudOAuthUrl({
     provider: input.provider,
@@ -272,9 +395,10 @@ export const runMobileCloudOAuth = async (input: {
     state,
     locale: input.locale,
     cloudOrigin: input.cloudOrigin,
+    redirectUri,
   });
 
-  const browserResult = await input.openAuthSessionAsync(authUrl, MOBILE_OAUTH_REDIRECT_URI);
+  const browserResult = await input.openAuthSessionAsync(authUrl, redirectUri);
   if (browserResult.type === "cancel" || browserResult.type === "dismiss") {
     return { ok: false, code: "oauth_cancelled" };
   }
@@ -282,7 +406,9 @@ export const runMobileCloudOAuth = async (input: {
     return { ok: false, code: "oauth_failed" };
   }
 
-  const parsed = parseMobileOAuthCallbackUrl(browserResult.url, state);
+  const parsed = parseMobileOAuthCallbackUrl(browserResult.url, state, {
+    cloudOrigin: input.cloudOrigin,
+  });
   if (!parsed.ok) return parsed;
 
   input.onCallbackReceived?.();
@@ -290,6 +416,9 @@ export const runMobileCloudOAuth = async (input: {
   return exchangeMobileCloudOAuthCode({
     code: parsed.code,
     codeVerifier,
+    redirectUri,
+    deviceId: input.deviceId,
+    platformOs: input.platformOs,
     fetchImpl: input.fetchImpl,
     cloudOrigin: input.cloudOrigin,
   });

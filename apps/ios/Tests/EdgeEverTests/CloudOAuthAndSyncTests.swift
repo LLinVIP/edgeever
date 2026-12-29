@@ -163,4 +163,201 @@ final class CloudOAuthAndSyncTests: XCTestCase {
         XCTAssertNil(minimal.tenant)
         XCTAssertNil(minimal.subscription)
     }
+
+    func testApiClientDetectsCloudEntitlementHeaderChangesAcrossDevices() async throws {
+        defer { EntitlementHeaderStubURLProtocol.reset() }
+
+        let lock = NSLock()
+        var currentHeader = "pro|1|2027-01-27T00:00:00.000Z|536870912|0|0|0"
+        var observedChanges: [String] = []
+
+        EntitlementHeaderStubURLProtocol.setHandler { request in
+            let header = lock.withLock { currentHeader }
+            if request.url?.path == "/api/v1/auth/session" {
+                return (
+                    200,
+                    #"{"authRequired":true,"authenticated":true,"demoMode":false,"readOnly":false,"publicSharingEnabled":true,"storageQuotaBytes":10737418240,"cloud":{"name":"EdgeEver","planCode":"pro","isTrial":false}}"#,
+                    ["Content-Type": "application/json", APIClient.cloudEntitlementHeader: header]
+                )
+            }
+            return (
+                200,
+                #"{"ok":true,"name":"EdgeEver"}"#,
+                ["Content-Type": "application/json", APIClient.cloudEntitlementHeader: header]
+            )
+        }
+
+        let client = APIClient(
+            baseURL: URL(string: "https://app.edgeever.app")!,
+            token: "eec1.ten_1.tok",
+            session: EntitlementHeaderStubURLProtocol.makeSession(),
+            modelCatalog: nil
+        )
+        await client.configureEntitlementTracking(
+            persistedFingerprint: "pro|1|2027-01-27T00:00:00.000Z|536870912|0|0|0",
+            isCloudSession: true
+        )
+        await client.setOnEntitlementChanged { fingerprint in
+            lock.withLock { observedChanges.append(fingerprint) }
+        }
+
+        // Same header does not fire
+        _ = try await client.getInstanceHealth()
+        XCTAssertEqual(lock.withLock { observedChanges }, [])
+
+        // Another device completes subscription payment -> next regular API call triggers change callback once
+        lock.withLock { currentHeader = "pro|0||10737418240|0|1|1" }
+        _ = try await client.getInstanceHealth()
+        XCTAssertEqual(lock.withLock { observedChanges }, ["pro|0||10737418240|0|1|1"])
+
+        // Repeating with upgraded header does not re-fire
+        _ = try await client.getInstanceHealth()
+        XCTAssertEqual(lock.withLock { observedChanges }, ["pro|0||10737418240|0|1|1"])
+
+        // Refreshing /api/v1/auth/session updates baseline without firing another callback
+        lock.withLock { currentHeader = "ultra|0||107374182400|0|1|1" }
+        let refreshed = try await client.getSession()
+        XCTAssertEqual(refreshed.cloud?.planCode, "pro")
+        XCTAssertEqual(lock.withLock { observedChanges }, ["pro|0||10737418240|0|1|1"])
+        let latestFp = await client.currentEntitlementFingerprint
+        XCTAssertEqual(latestFp, "ultra|0||107374182400|0|1|1")
+    }
+
+    func testResolvePlanSummaryCoversTrialFreeProUltraAndReadOnly() {
+        let now = ISO8601DateFormatter().date(from: "2026-12-28T00:00:00Z")!
+
+        let trialSession = MobileSession(
+            baseUrl: "https://app.edgeever.app",
+            token: "tok",
+            user: nil,
+            cloud: CloudInstanceInfo(
+                name: "EdgeEver Cloud",
+                planCode: "pro",
+                isTrial: true,
+                trialEndsAt: "2027-01-02T00:00:00Z",
+                billingUrl: nil
+            ),
+            readOnly: false,
+            storageQuotaBytes: 1000,
+            storageUsedBytes: 250
+        )
+        let trialSummary = CloudAccountService.resolvePlanSummary(status: nil, session: trialSession, now: now)
+        XCTAssertEqual(trialSummary.kind, .trial)
+        XCTAssertEqual(trialSummary.daysRemaining, 5)
+        XCTAssertEqual(trialSummary.dateLabel, "2027-01-02")
+        XCTAssertTrue(trialSummary.isAlert)
+
+        let freeSession = MobileSession(
+            baseUrl: "https://app.edgeever.app",
+            token: "tok",
+            user: nil,
+            cloud: CloudInstanceInfo(
+                name: "EdgeEver Cloud",
+                planCode: "free",
+                isTrial: false,
+                trialEndsAt: nil,
+                billingUrl: nil
+            ),
+            readOnly: false
+        )
+        let freeSummary = CloudAccountService.resolvePlanSummary(status: nil, session: freeSession, now: now)
+        XCTAssertEqual(freeSummary.kind, .free)
+        XCTAssertFalse(freeSummary.isAlert)
+
+        let ultraStatus = CloudAccountStatus(
+            ok: true,
+            account: CloudAccountStatus.Account(
+                id: "acc_1",
+                email: "user@example.com",
+                locale: "zh-CN",
+                marketingConsent: nil,
+                identities: nil
+            ),
+            tenant: CloudAccountStatus.Tenant(
+                id: "ten_1",
+                handle: "user",
+                status: "active",
+                effectiveStatus: "active",
+                planCode: "ultra",
+                storageQuotaBytes: 5000,
+                storageUsedBytes: 1000,
+                readOnly: false,
+                trialEndsAt: nil,
+                trialDaysRemaining: nil,
+                isTrialing: false,
+                gracePeriodEndsAt: nil,
+                readonlyEndsAt: nil
+            ),
+            subscription: CloudAccountStatus.Subscription(
+                id: "sub_1",
+                provider: "paddle",
+                status: "active",
+                billingCycle: "yearly",
+                currentPeriodEnd: "2027-12-28T00:00:00Z",
+                daysRemaining: 365
+            )
+        )
+        let ultraSummary = CloudAccountService.resolvePlanSummary(status: ultraStatus, session: freeSession, now: now)
+        XCTAssertEqual(ultraSummary.kind, .ultra)
+        XCTAssertEqual(ultraSummary.dateLabel, "2027-12-28")
+        XCTAssertEqual(ultraSummary.daysRemaining, 365)
+        XCTAssertFalse(ultraSummary.isAlert)
+
+        let readOnlySession = MobileSession(
+            baseUrl: "https://app.edgeever.app",
+            token: "tok",
+            user: nil,
+            cloud: CloudInstanceInfo(
+                name: "EdgeEver Cloud",
+                planCode: "free",
+                isTrial: false,
+                trialEndsAt: nil,
+                billingUrl: nil
+            ),
+            readOnly: true
+        )
+        let readOnlySummary = CloudAccountService.resolvePlanSummary(status: nil, session: readOnlySession, now: now)
+        XCTAssertEqual(readOnlySummary.kind, .readonly)
+        XCTAssertTrue(readOnlySummary.readOnly)
+        XCTAssertTrue(readOnlySummary.isAlert)
+    }
+}
+
+private final class EntitlementHeaderStubURLProtocol: URLProtocol, @unchecked Sendable {
+    typealias Handler = @Sendable (URLRequest) -> (Int, String, [String: String])
+    private static let lock = NSLock()
+    private static var handler: Handler?
+
+    static func setHandler(_ newHandler: @escaping Handler) {
+        lock.withLock { handler = newHandler }
+    }
+
+    static func reset() {
+        lock.withLock { handler = nil }
+    }
+
+    static func makeSession() -> URLSession {
+        let config = URLSessionConfiguration.ephemeral
+        config.protocolClasses = [EntitlementHeaderStubURLProtocol.self]
+        return URLSession(configuration: config)
+    }
+
+    override class func canInit(with request: URLRequest) -> Bool { true }
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+
+    override func startLoading() {
+        let activeHandler = Self.lock.withLock { Self.handler }
+        let (status, body, headers) = activeHandler?(request) ?? (500, "", [:])
+        let response = HTTPURLResponse(
+            url: request.url!,
+            statusCode: status,
+            httpVersion: "HTTP/1.1",
+            headerFields: headers
+        )!
+        client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+        client?.urlProtocol(self, didLoad: Data(body.utf8))
+        client?.urlProtocolDidFinishLoading(self)
+    }
+
+    override func stopLoading() {}
 }

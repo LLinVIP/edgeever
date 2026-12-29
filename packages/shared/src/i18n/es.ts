@@ -1153,6 +1153,9 @@ export const es = {
       "stagedResumableTitle": "Subidas de adjuntos reanudables",
       "stagedResumableProgress": "Subido {{uploaded}} / {{total}} ({{percent}}%), se reanudará en la próxima sincronización",
       "stagedPendingUpload": "Esperando subida ({{total}})",
+      "cancelStagedUpload": "Cancelar subida",
+      "cancelStagedTitle": "¿Cancelar y eliminar esta subida pendiente?",
+      "cancelStagedDescription": "Se eliminará el archivo adjunto almacenado localmente. Las referencias provisionales que queden en una nota dejarán de mostrarse o subirse.",
       "reportPasteField": "El informe es demasiado largo para rellenar el campo automáticamente. Copia el texto de abajo en el campo «{{field}}» de GitHub.",
       "reportCopyField": "Copiar el contenido de «{{field}}»",
       "operations": {
@@ -2442,6 +2445,16 @@ export const es = {
     "cloudTrial": "Prueba",
     "cloudTrialDaysLeft": "Prueba: {{days}} d",
     "cloudTrialBuy": "Comprar",
+    "cloudReadOnly": "Solo lectura",
+    "cloudPromo": {
+      "campaigns": {
+        "new_year_early_bird": "Oferta Año Nuevo",
+        "early_bird": "Oferta Early-Bird",
+        "seasonal": "Oferta limitada"
+      },
+      "discountBadge": "-{{percent}}%",
+      "until": "Hasta {{date}}"
+    },
     "cloudTierBadge": {
       "trial": "Prueba",
       "free": "Free"
@@ -2471,6 +2484,11 @@ export const es = {
     "identitiesDesktopHint": "Puedes desvincular métodos aquí; vincular un nuevo proveedor abrirá los ajustes web en tu navegador.",
     "linkProvider": "+ Vincular {{provider}}",
     "unlinkProvider": "{{provider}} · Desvincular",
+    "linkAction": "Vincular",
+    "unlinkAction": "Desvincular",
+    "providerStatusLinked": "Vinculado",
+    "providerStatusUnlinked": "No vinculado",
+    "unlinkLastHint": "Debe permanecer activo al menos un método de inicio de sesión.",
     "providerLinked": "{{provider}} vinculado correctamente",
     "providerUnlinked": "{{provider}} desvinculado",
     "providerAlreadyLinked": "Esa cuenta ya está vinculada a otra cuenta de EdgeEver.",
