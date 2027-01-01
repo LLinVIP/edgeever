@@ -224,6 +224,13 @@ describe("NotebookPane client downloads", () => {
     expect(downloads).toContain("<ChromeIcon />");
     expect(downloads).not.toContain('src="/icons/platforms/');
   });
+
+  test("directs Android downloads to Google Play without a separate APK menu item", () => {
+    expect(downloads).toContain("ANDROID_PLAY_URL");
+    expect(downloads).toContain('t("pwa.sidebarAndroidGooglePlay")');
+    expect(downloads).not.toContain("ANDROID_APK_URL");
+    expect(downloads).not.toContain("sidebarAndroidApk");
+  });
 });
 
 const CLICK_GUARD = `                      aria-disabled="true"
@@ -339,5 +346,17 @@ describe("NotebookPane selection scrolling", () => {
 
   test("cancels pending work on selection change or unmount", () => {
     expect(effect).toMatch(/const timer = window.setTimeout\(scroll, 0\);\s*return \(\) => \{\s*window.clearTimeout\(timer\);\s*observer\?\.disconnect\(\);/);
+  });
+});
+
+describe("NotebookTreeItem drag and drop (#1404)", () => {
+  const treeItem = readFileSync(new URL("./NotebookTreeItem.tsx", import.meta.url), "utf8");
+
+  test("expands the target notebook only when dropping inside and draws after indicator below expanded children", () => {
+    expect(treeItem).toContain('if (position === "inside") {\n      onOpenChange(node.id, true);\n    }');
+    expect(treeItem).toContain('<div className="relative" data-notebook-subtree={node.id}>');
+    expect(treeItem).toContain("data-notebook-drop-after={node.id}");
+    expect(treeItem.indexOf("data-notebook-drop-after")).toBeGreaterThan(treeItem.indexOf("node.children.map"));
+    expect(source).toContain("onMoveNotebook(notebookId, targetNotebookId, position, { fromSortMode: currentSortMode });");
   });
 });

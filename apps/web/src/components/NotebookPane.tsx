@@ -151,7 +151,7 @@ export const NotebookPane = ({
   onEditNotebookAppearance: (notebook: Notebook) => void;
   onToggleAllNotes: (notebook: Notebook) => void;
   onDeleteNotebook: (notebook: Notebook) => void;
-  onMoveNotebook: (notebookId: string, targetNotebookId: string, position: NotebookDropPosition) => void;
+  onMoveNotebook: (notebookId: string, targetNotebookId: string, position: NotebookDropPosition, options?: { fromSortMode?: NotebookSortMode }) => void;
   onMoveMemos: (memoIds: string[], targetNotebookId: string) => void;
   onBackToList: () => void;
   isPluginPanelActive?: boolean;
@@ -222,7 +222,7 @@ export const NotebookPane = ({
     <span
       data-profile-avatar-initials="true"
       aria-hidden="true"
-      className="flex h-[18px] w-[18px] shrink-0 select-none items-center justify-center rounded-full bg-gradient-to-b from-[#f1f3f6] to-[#e4e8ee] text-[10px] font-semibold leading-none text-[#2a3037] ring-1 ring-slate-900/10 dark:from-[#3d444d] dark:to-[#2a3037] dark:text-slate-100 dark:ring-white/15"
+      className="flex h-[18px] w-[18px] shrink-0 select-none items-center justify-center rounded-full bg-gradient-to-b from-[#f1f3f6] to-[#e4e8ee] text-[10px] font-semibold leading-none text-[#2a3037] ring-1 ring-slate-900/10 dark:from-[#3d444d] dark:to-[#2a3037] dark:text-[#eceff3] dark:ring-white/15"
     >
       {profileAvatarInitials}
     </span>
@@ -289,9 +289,10 @@ export const NotebookPane = ({
   }, [idCopyNotice]);
 
   const handleMoveNotebook = useCallback((notebookId: string, targetNotebookId: string, position: NotebookDropPosition) => {
+    const currentSortMode = notebookSortMode;
     setNotebookSortMode("custom");
-    onMoveNotebook(notebookId, targetNotebookId, position);
-  }, [onMoveNotebook]);
+    onMoveNotebook(notebookId, targetNotebookId, position, { fromSortMode: currentSortMode });
+  }, [notebookSortMode, onMoveNotebook]);
 
   const stopNotebookDragAutoScroll = useCallback(() => {
     if (notebookDragScrollFrameRef.current === null) {
