@@ -18,6 +18,7 @@ import { createRendererStartupGuard } from "./renderer-startup-guard.mjs";
 import { formatMainStartupFailure } from "./startup-failure.mjs";
 import { createWeChatShareController } from "./wechat-share-import.mjs";
 import { createAppWindowOpenHandler, isAllowedAppNavigation, isResourceDownloadUrl } from "./window-open-policy.mjs";
+import { attachWindowFullscreenSync, desktopWindowTitleBarOptions } from "./window-titlebar.mjs";
 import { showWindow } from "./window-visibility.mjs";
 import { shareFilePathsFromCommandLine } from "./windows-share-menu.mjs";
 
@@ -25,6 +26,7 @@ export const createMainWindowsController = ({
   app,
   BrowserWindow,
   Menu,
+  nativeTheme,
   ipcMain,
   dialog,
   shell,
@@ -420,6 +422,7 @@ export const createMainWindowsController = ({
       minWidth: 480,
       minHeight: 400,
       show: false,
+      ...desktopWindowTitleBarOptions(process.platform, { dark: Boolean(nativeTheme?.shouldUseDarkColors) }),
       ...menuBarPreferences?.browserWindowOptions(),
       webPreferences: {
         preload: join(currentDirectory, "../preload/index.cjs"),
@@ -428,6 +431,7 @@ export const createMainWindowsController = ({
         sandbox: true,
       },
     });
+    attachWindowFullscreenSync(window);
     menuBarPreferences?.attachWindow(window);
     window.once("ready-to-show", () => showWindow(window));
     attachEditContextMenu(window.webContents);
@@ -491,9 +495,11 @@ export const createMainWindowsController = ({
       height: state.height,
       x: state.x,
       y: state.y,
-      minWidth: 960,
+      // Keep the rich-text editing toolbar available at the Linux window minimum.
+      minWidth: process.platform === "linux" ? 640 : 960,
       minHeight: 640,
       show,
+      ...desktopWindowTitleBarOptions(process.platform, { dark: Boolean(nativeTheme?.shouldUseDarkColors) }),
       ...menuBarPreferences?.browserWindowOptions(),
       webPreferences: {
         preload: join(currentDirectory, "../preload/index.cjs"),
@@ -502,6 +508,7 @@ export const createMainWindowsController = ({
         sandbox: true,
       },
     });
+    attachWindowFullscreenSync(mainWindow);
     menuBarPreferences?.attachWindow(mainWindow);
     rendererReady = false;
     armRendererStartupGuard();
